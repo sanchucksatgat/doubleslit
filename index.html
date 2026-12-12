@@ -776,7 +776,7 @@ function findCard(data,w,h){
   for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){let s=0;for(let j=0;j<f;j++)for(let i=0;i<f;i++){const k=((y*f+j)*w+x*f+i)*4;s+=0.3*data[k]+0.59*data[k+1]+0.11*data[k+2]}Lm[y*w2+x]=s/(f*f)}
   // local mean via integral image
   const I=new Float64Array((w2+1)*(h2+1));for(let y=0;y<h2;y++){let r=0;for(let x=0;x<w2;x++){r+=Lm[y*w2+x];I[(y+1)*(w2+1)+x+1]=I[y*(w2+1)+x+1]+r}}
-  const R=Math.max(8,Math.round(Math.max(w2,h2)/12)),mean=(x,y)=>{const x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(w2,x+R+1),y1=Math.min(h2,y+R+1);return (I[y1*(w2+1)+x1]-I[y0*(w2+1)+x1]-I[y1*(w2+1)+x0]+I[y0*(w2+1)+x0])/((x1-x0)*(y1-y0))};
+  const R=Math.max(10,Math.round(Math.max(w2,h2)/7)),mean=(x,y)=>{const x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(w2,x+R+1),y1=Math.min(h2,y+R+1);return (I[y1*(w2+1)+x1]-I[y0*(w2+1)+x1]-I[y1*(w2+1)+x0]+I[y0*(w2+1)+x0])/((x1-x0)*(y1-y0))};
   const D=new Uint8Array(w2*h2);for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){const m=mean(x,y),v=Lm[y*w2+x];if(v<m*0.8&&v<m-12)D[y*w2+x]=1}
   // connected components
   const lab=new Int32Array(w2*h2),comps=[],st=[];let nl=0;
@@ -785,23 +785,28 @@ function findCard(data,w,h){
       for(const n of [q-1,q+1,q-w2,q+w2]){if(n<0||n>=D.length)continue;if(Math.abs((n%w2)-x)>1)continue;if(D[n]&&!lab[n]){lab[n]=nl;st.push(n)}}}
     if(a<25||edge)continue;const cx=sx/a,cy=sy/a,vxx=sxx/a-cx*cx,vyy=syy/a-cy*cy,vxy=sxy/a-cx*cy,tr=(vxx+vyy)/2,dd=Math.sqrt(((vxx-vyy)/2)**2+vxy*vxy),l1=tr+dd,l2=tr-dd;if(l2<=0)continue;
     const ea=4*Math.PI*Math.sqrt(l1*l2),ratio=a/ea,ax=Math.sqrt(l1/l2),bw=x1-x0+1,bh=y1-y0+1;
-    if(ratio<0.7||ratio>1.12||ax>3)continue;
+    if(ratio<0.7||ratio>1.12||ax>5)continue;
     // hole test: brightness at centre vs ring
     const ci=Math.round(cy)*w2+Math.round(cx),hole=!D[ci]&&Lm[ci]>mean(Math.round(cx),Math.round(cy))*0.5;
-    comps.push({x:cx*f+f/2-0.5,y:cy*f+f/2-0.5,r:Math.sqrt(a/Math.PI)*f,a,hole,ax})}
-  comps.sort((p,q)=>q.a-p.a);const C=comps.slice(0,14);if(C.length<4)return null;
+    comps.push({x:cx*f+f/2-0.5,y:cy*f+f/2-0.5,r:Math.sqrt(a/Math.PI)*f,a,hole,ax,cov:[vxx*f*f,vxy*f*f,vyy*f*f]})}
+  comps.sort((p,q)=>q.a-p.a);const C=comps.slice(0,16);if(C.length<4)return null;
   let best=null;const PL=[[0,0],[CARD.dx,0],[CARD.dx,CARD.dy],[0,CARD.dy]];
   for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)for(let k=j+1;k<C.length;k++)for(let l=k+1;l<C.length;l++){
-    let q=[C[i],C[j],C[k],C[l]];const rs=q.map(c=>c.r);if(Math.max(...rs)/Math.min(...rs)>2.2)continue;
+    let q=[C[i],C[j],C[k],C[l]];const rs=q.map(c=>c.r);if(Math.max(...rs)/Math.min(...rs)>6)continue;
     const mx=q.reduce((s,c)=>s+c.x,0)/4,my=q.reduce((s,c)=>s+c.y,0)/4;q=q.sort((a,b)=>Math.atan2(a.y-my,a.x-mx)-Math.atan2(b.y-my,b.x-mx));
     // convexity
     let ok=true,sg=0;for(let t=0;t<4;t++){const a=q[t],b=q[(t+1)%4],c=q[(t+2)%4],cr=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);if(sg===0)sg=Math.sign(cr);else if(Math.sign(cr)!==sg){ok=false;break}}if(!ok)continue;
     for(const mir of [false,true]){const qq=mir?[q[0],q[3],q[2],q[1]]:q;
     const holes=qq.map((c,t)=>c.hole?t:-1).filter(t=>t>=0);const starts=holes.length===1?[holes[0]]:[0,1,2,3];
     for(const s0 of starts){const o=[0,1,2,3].map(t=>qq[(s0+t)%4]);const H=fitH(o.map((c,t)=>({X:PL[t][0],Y:PL[t][1],x:c.x,y:c.y})));if(!H)continue;
-      let sc=0;for(let t=0;t<4;t++){const p=applyH(H,PL[t][0],PL[t][1]),p2=applyH(H,PL[t][0]+CARD.r,PL[t][1]),p3=applyH(H,PL[t][0],PL[t][1]+CARD.r),pr=(Math.hypot(p2.x-p.x,p2.y-p.y)+Math.hypot(p3.x-p.x,p3.y-p.y))/2;sc+=Math.abs(Math.log(o[t].r/pr))}
-      // side ratio sanity (long side 0-1)
-      const l01=Math.hypot(o[1].x-o[0].x,o[1].y-o[0].y),l12=Math.hypot(o[2].x-o[1].x,o[2].y-o[1].y);if(l01<l12*0.9)sc+=2;
+      // each marker must look like the ellipse that H predicts for a 5 mm disc (size, squash and direction)
+      let sc=0;for(let t=0;t<4;t++){const X=PL[t][0],Y=PL[t][1],p=applyH(H,X,Y),px=applyH(H,X+0.5,Y),py=applyH(H,X,Y+0.5);
+        const J=[(px.x-p.x)*2,(py.x-p.x)*2,(px.y-p.y)*2,(py.y-p.y)*2],r2=CARD.r*CARD.r/4;
+        const A=r2*(J[0]*J[0]+J[1]*J[1]),B=r2*(J[0]*J[2]+J[1]*J[3]),D2=r2*(J[2]*J[2]+J[3]*J[3]);
+        const [ma,mb,md]=o[t].cov,det=A*D2-B*B;if(!(det>0)){sc+=9;continue}
+        const ia=D2/det,ib=-B/det,id=A/det,m00=ia*ma+ib*mb,m01=ia*mb+ib*md,m10=ib*ma+id*mb,m11=ib*mb+id*md;
+        const tr=m00+m11,dt=m00*m11-m01*m10,disc=Math.sqrt(Math.max(0,tr*tr/4-dt)),l1=tr/2+disc,l2=tr/2-disc;
+        sc+=l1>0&&l2>0?(Math.abs(Math.log(l1))+Math.abs(Math.log(l2)))/2:9}
       if(holes.length!==1)sc+=0.5;const hb=o.filter(c=>c.hole).length;if(hb>1)sc+=1;
       if(mir)sc+=0.05;if(!best||sc<best.sc)best={sc,H,pts:o,hole:holes.length===1,mirror:mir}}}}
   if(!best||best.sc>1.6)return null;return best}
