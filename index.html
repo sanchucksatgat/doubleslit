@@ -1250,7 +1250,7 @@ async function checkLab(){if(!LAB||!LAB.code){showLab();return}showLab('확인�
     if(j.ok){LAB.name=j.name;LAB.open=j.open;saveLab(LAB);showLab()}else showLab(j.error==='no_lab'?'이 실험실 코드를 찾지 못했어요. 링크를 다시 확인하세요.':'실험실을 확인하지 못했어요.')}catch(e){showLab('선생님 시트에 연결하지 못했어요. 인터넷 연결이나 링크를 확인하세요.')}}
 function showLab(note){const el=$('labInfo');if(!CAN_SEND){el.textContent='이 기능은 학교 사이트(Netlify 등)에 올린 앱에서 쓸 수 있어요.';$('sendBox').hidden=true;return}
   const needCode=LAB&&!LAB.code;$('linkRow').hidden=!!LAB&&!needCode;$('labChange').hidden=!LAB||needCode;$('linkRow').querySelector('label').textContent=needCode?'선생님이 알려 준 실험실 코드 (4자리)':'선생님이 알려 준 연결 링크';$('labLink').placeholder=needCode?'예: 4821':'링크 붙여 넣기';$('labLink').inputMode=needCode?'numeric':'url';
-  if(needCode){el.textContent='선생님 시트에 연결됐어요. 칠판의 실험실 코드를 넣으세요.';return}
+  if(needCode){el.innerHTML='선생님 시트에 연결돼 있어요. 칠판의 <b>실험실 코드(숫자 4자리)</b>만 넣으세요.<br><span class="mut">다른 선생님의 실험실이라면 그 선생님이 준 링크를 붙여 넣어도 돼요.</span>';return}
   el.innerHTML=LAB?`연결된 실험실: <b>${esc(LAB.name||LAB.code)}</b> (${esc(LAB.code)})${LAB.open===false?' · <b>지금은 받지 않아요</b>':''}${note?'<br>'+esc(note):''}`:esc(note||'선생님이 보여 준 QR 코드를 찍거나 연결 링크를 붙여 넣으세요.')}
 function cropImg(){const I=S.img,L=S.line;if(!I||!L)return '';const pm=pxmm()||10,{ux,uy}=lineU(),h=Math.max(L.hw*2.5,3*pm),pad=pm;
   const pts=[[L.x1-ux*pad,L.y1-uy*pad],[L.x2+ux*pad,L.y2+uy*pad]],xs=[],ys=[];for(const [x,y] of pts)for(const sg of [-1,1]){xs.push(x-uy*h*sg);ys.push(y+ux*h*sg)}
@@ -1279,7 +1279,7 @@ $('resend').addEventListener('click',async()=>{const a=outboxGet();if(!a.length)
   const why=new Set();for(const it of a){const r=await postLab(it.id,it.body);if(r.ok)ok++;else{left.push(it);if(r.error&&r.error!=='server')why.add(r.error)}}outboxSet(left);$('resend').disabled=false;showOutbox();
   msg('sendMsg',left.length?`${ok}개를 보냈고 ${left.length}개는 아직 못 보냈어요. `+(why.has('closed')?'선생님이 실험실을 닫아 두었어요. ':'')+(why.has('no_lab')?'실험실 코드를 찾지 못했어요. ':'')+'보관한 결과는 그대로 두었어요.':`보관해 둔 결과 ${ok}개를 모두 보냈어요.`,left.length?'warn':'good')});
 $('sendBtn').addEventListener('click',sendResult);showOutbox();
-$('labChange').addEventListener('click',()=>{saveLab(null);$('labLink').value='';showLab();msg('sendMsg','')});
+$('labChange').addEventListener('click',()=>{saveLab(LAB&&LAB.id?{id:LAB.id,code:''}:null);$('labLink').value='';showLab();msg('sendMsg','');setTimeout(()=>$('labLink').focus(),50)});
 $('labLink').addEventListener('change',()=>{const v=$('labLink').value.trim();if(/^[A-Za-z0-9]{3,8}$/.test(v))return;const l=parseLab(v);if(l){saveLab(l);checkLab()}});
 {try{const q=new URLSearchParams(location.search),id=q.get('lab'),c=q.get('s');if(id){saveLab({id,code:c?c.toUpperCase():(LAB&&LAB.id===id?LAB.code||'':'')});history.replaceState(null,'',location.pathname)}}catch(e){}checkLab()}
 $('recTab').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.recs.splice(+b.dataset.del,1);save();refresh()});
