@@ -586,7 +586,7 @@ function assignOrders(pk,P){if(!pk.length)return[];let ref=pk[0];for(const q of 
   for(let it=0;it<3&&arr.length>3;it++){const f=linfit(arr.map(a=>a.n),arr.map(a=>a.x));const r=arr.map(a=>Math.abs(a.x-(f.k*a.n+f.b)));const mx=Math.max(...r);if(mx<0.22*Math.abs(f.k))break;arr.splice(r.indexOf(mx),1)}
   return arr.sort((a,b)=>a.n-b.n)}
 // auto scale from ruler ticks (green channel), lines parallel to measurement line
-function autoScale(M,L){const {G,w,h}=M;const dx=L.x2-L.x1,dy=L.y2-L.y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+function autoScaleDir(M,L){const {G,w,h}=M;const dx=L.x2-L.x1,dy=L.y2-L.y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
   const mx=(L.x1+L.x2)/2,my=(L.y1+L.y2)/2,span=Math.max(w,h);const cands=[];
   for(let o=-span;o<=span;o+=4){const cx=mx+nx*o,cy=my+ny*o;
     // long line through (cx,cy) clipped
@@ -610,6 +610,10 @@ function autoScale(M,L){const {G,w,h}=M;const dx=L.x2-L.x1,dy=L.y2-L.y1,len=Math
   const half=mins.length>>1,fl=linfit(ns.slice(0,half),mins.slice(0,half)),fr=linfit(ns.slice(half),mins.slice(half));
   const cx=mx+nx*best.o,cy=my+ny*best.o;const k=10*Tloc/2;
   return {T:Tloc,Tall:f.k,persp:Math.abs(fr.k-fl.k)/((fr.k+fl.k)/2),A:{x:cx-ux*k,y:cy-uy*k},B:{x:cx+ux*k,y:cy+uy*k},offset:best.o,score:best.score}}
+// 자는 무늬와 나란하지 않아도 된다: 무늬와 나란한 방향과 직각 방향을 모두 찾아 더 뚜렷한 쪽을 쓴다
+function autoScale(M,L){const r1=autoScaleDir(M,L);const mx=(L.x1+L.x2)/2,my=(L.y1+L.y2)/2,hx=(L.x2-L.x1)/2,hy=(L.y2-L.y1)/2;
+  const Lp={x1:mx+hy,y1:my-hx,x2:mx-hy,y2:my+hx,hw:L.hw};let r2=null;try{r2=autoScaleDir(M,Lp)}catch(e){}
+  if(r2)r2.perp=true;if(r1&&(!r2||r1.score>=0.8*r2.score))return r1;return r2}
 if(typeof module!=='undefined')module.exports={laserColor,maps,prof,gauss,period,linfit,autoLine,detectPeaks,assignOrders,autoScale,tryP,findPk,evalP};
 function periodFFT(p,minP,maxP){let m=0;for(const v of p)m=Math.max(m,v);if(!m)return null;const sm=gauss(p,2);let i0=0,i1=p.length-1;while(i0<i1&&sm[i0]<0.04*m)i0++;while(i1>i0&&sm[i1]<0.04*m)i1--;
   const n=i1-i0+1;if(n<4*minP)return null;let mean=0;for(let i=i0;i<=i1;i++)mean+=p[i];mean/=n;const x=new Float64Array(n);for(let i=0;i<n;i++)x[i]=(p[i0+i]-mean)*(0.5-0.5*Math.cos(2*Math.PI*i/(n-1)));
@@ -943,7 +947,7 @@ function findRuler(){const r=S.M&&autoScale(S.M,S.line);if(!r)return null;
   if(S.line&&S.P){const L=S.line,{ux,uy}=lineU(),mx=(r.A.x+r.B.x)/2-L.x1,my=(r.A.y+r.B.y)/2-L.y1,dn=Math.abs(-uy*mx+ux*my),per=r.T||0;
     const same=per>0&&[1,2,0.5].some(k=>Math.abs(per*k/S.P-1)<0.12);if(dn<L.hw*2.5+10&&same)return null}return r}
 function runScale(silent){const r=findRuler();const unit=+$('tickUnit').value;
-  if(r){S.scale={A:r.A,B:r.B,len:10*unit,auto:true,persp:r.persp,T:r.T,kind:'ruler',ok:true};$('refLen').value=10*unit}
+  if(r){S.scale={A:r.A,B:r.B,len:10*unit,auto:true,persp:r.persp,T:r.T,perp:!!r.perp,kind:'ruler',ok:true};$('refLen').value=10*unit}
   else if(!S.scale){manualScale();if(!silent)msg('scaleMsg','자 눈금을 찾지 못했어요. 두 점을 직접 맞춰 주세요.','warn')}
   else if(!silent)msg('scaleMsg','자 눈금을 찾지 못했어요. 두 점을 직접 맞춰 주세요.','warn')}
 function manualScale(){const w=S.img.width,h=S.img.height,v=S.view,cx=(viewW()/2-v.tx)/v.k,cy=(viewH()/2-v.ty)/v.k,L=Math.min(w,h)*0.2,{ux,uy}=S.line?lineU():{ux:1,uy:0};
@@ -1039,7 +1043,7 @@ $('vEmph').addEventListener('click',()=>{V.emph=!V.emph;$('vEmph').classList.tog
 $('vReset').addEventListener('click',()=>{V.b=0;V.c=0;V.emph=false;V.auto=!V.auto;$('vReset').textContent=V.auto?'원본 밝기로':'자동 밝기로';$('vb').value=0;$('vc').value=0;$('vEmph').classList.remove('on');$('vEmph').textContent='무늬 강조';drawView()});
 /* ---------- step 2 ---------- */
 $('autoScale').addEventListener('click',()=>{if(!S.M)return;const r=findRuler(),unit=+$('tickUnit').value;
-  if(r){S.scale={A:r.A,B:r.B,len:10*unit,auto:true,persp:r.persp,T:r.T,kind:'ruler',ok:true};$('refLen').value=10*unit;S.scaleNote=''}
+  if(r){S.scale={A:r.A,B:r.B,len:10*unit,auto:true,persp:r.persp,T:r.T,perp:!!r.perp,kind:'ruler',ok:true};$('refLen').value=10*unit;S.scaleNote=''}
   else{if(!S.scale)manualScale();S.scaleNote=S.scale.ok?'자 눈금을 찾지 못했어요. 앞서 정한 기준을 그대로 두었어요.':'자 눈금을 찾지 못했어요. 막대 양 끝을 길이를 아는 두 점에 직접 맞추세요.'}refresh();drawView()});
 $('manScale').addEventListener('click',()=>{if(!S.img)return;manualScale();refresh();drawView()});
 $('tickUnit').addEventListener('change',()=>{if(S.scale&&S.scale.kind==='ruler'){S.scale.len=10*(+$('tickUnit').value);$('refLen').value=S.scale.len;refresh();drawView()}});
@@ -1354,6 +1358,7 @@ function refresh(){
       if(S.rect.tick&&Math.abs(S.rect.tick-1)>0.08){const r=S.rect.tick;t+=` 그런데 자의 눈금 한 칸이 ${f2(r,2)} mm로 재져요. 모눈 한 칸 크기가 맞는지 확인하세요.`;cl='warn'}else if(S.rect.tick)t+=' 자 눈금(1 mm)과도 일치해요.'}
     else if(S.planeNote==='tick'){t='모눈으로 펴 봤지만 자 눈금과 크기가 맞지 않아 원본 사진을 쓰고 있어요. 모눈 한 칸 크기를 확인하거나 \'네 점으로 펴기\'를 쓰세요.';cl='warn'}
     else if(S.planeNote==='nofr'){t='펴진 사진에서 무늬를 찾지 못해 원본 사진을 쓰고 있어요.';cl='warn'}
+    else if((S.planeNote==='fail'||S.planeNote===undefined)&&S.scale&&S.scale.kind==='ruler'&&S.scale.ok){t='모눈은 없지만 사진 속 자 눈금을 찾아 기준 길이로 썼어요'+(S.scale.perp?'(무늬와 직각으로 놓인 자)':'')+'. 청록 막대가 자 눈금 10칸과 맞는지 확인하세요.';cl='good'}
     else if(S.planeNote==='fail'||S.planeNote===undefined){t='사진에서 모눈을 찾지 못했어요. 사진이 기울어졌다면 \'네 점으로 펴기\'를 쓰세요.';cl='warn'}
     else{t='원본 사진을 쓰고 있어요.';cl=''}msg('planeMsg',t,cl)}
   if(S.step===2&&S.scaleNote){msg('scaleMsg',S.scaleNote,'warn');S.scaleNote=''}
