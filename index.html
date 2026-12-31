@@ -37,7 +37,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border
 <div class="wrap">
 
 <style>
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
 .tabs button{padding:6px 2px;font-size:13px;flex-direction:column;gap:0;line-height:1.2;min-height:48px}
 .tabs button b{font-size:16px}
 .tabs button[aria-selected=true]{background:var(--las);border-color:var(--las);color:#fff}
@@ -49,8 +49,15 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border
 .vtool[hidden]{display:none}.vtool input{padding:0;min-height:40px}.vtool button{grid-column:span 2}
 </style>
 <header>
-  <h1>이중슬릿 무늬 측정기</h1>
-  <p class="mut">스크린에 자를 대고 무늬를 찍으면, 무늬 간격을 재서 파장·슬릿 간격·거리 중 하나를 구합니다.</p>
+  <span class="brand" aria-hidden="true"><svg viewBox="0 0 42 42" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <path d="M7 6v11M7 21.5v1M7 27v9"/><path d="M11 19.2l24-9M11 24.8l24 9M11 22h24" stroke-width="1.6" opacity=".55"/>
+    <g fill="currentColor" stroke="none"><rect x="33" y="6" width="3.4" height="7" rx="1.7" opacity=".45"/><rect x="33" y="17.5" width="3.4" height="9" rx="1.7"/><rect x="33" y="30" width="3.4" height="7" rx="1.7" opacity=".45"/></g>
+  </svg></span>
+  <div>
+    <h1>이중슬릿 무늬 측정기</h1>
+    <p>스크린에 자를 대고 무늬를 찍으면, 무늬 간격을 재서 파장·슬릿 간격·거리 중 하나를 구합니다.</p>
+  </div>
+  <div class="pill" id="modePill" title="지금 재는 실험"><i></i><span id="modePillT">이중슬릿</span></div>
 </header>
 <nav class="tabs" role="tablist">
   <button role="tab" data-s="1" aria-selected="true"><b>1</b>사진</button>
@@ -58,7 +65,9 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border
   <button role="tab" data-s="3"><b>3</b>무늬</button>
   <button role="tab" data-s="4"><b>4</b>계산</button>
   <button role="tab" data-s="5"><b>5</b>평가</button>
+  <button role="tab" data-s="6" class="moreTab"><b>6</b>한 걸음 더</button>
 </nav>
+<div class="modeBar" id="modeBar" hidden><span>한 걸음 더 · 지금 재는 실험: <b id="modeBarT"></b></span><button id="modeBack" type="button">이중슬릿으로 돌아가기</button></div>
 
 <div id="vbox">
   <div class="fig" id="view" style="margin-top:10px"><canvas id="cv"></canvas>
@@ -80,7 +89,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border
   <h2>1. 무늬 사진 찍기</h2>
   <div class="row">
     <button class="pri openGuide">사진 찍기 / 불러오기</button>
-    <button id="sample">예시 사진으로 해 보기</button>
+    <button id="sample" data-for="double">예시 사진으로 해 보기</button>
   </div>
   <div class="seg expSeg" hidden><button data-v="double">이중슬릿</button><button data-v="single">단일슬릿</button></div>
   <div class="card" id="resumeBox" hidden><b>이어서 하기</b><p class="small mut" id="resumeInfo" style="margin:4px 0 8px"></p><div class="row" style="margin:0"><button id="resumeBtn" class="pri">이어서 하기</button><button id="resumeDel">지우기</button></div></div>
@@ -94,7 +103,7 @@ input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border
       <li><b>가까이 다가가서</b> 무늬와 눈금이 화면을 가득 채우게 찍어요.</li>
       <li><b>밝기를 낮춰요.</b> 무늬를 길게 눌러 초점·노출을 고정하고(아이폰: AE/AF 잠금), 밝기 막대를 내려 가운데 무늬들이 하나하나 또렷이 나뉠 때 찍어요.</li>
       <li><b>눈금이 무늬 바로 옆에 함께 찍혀야 해요.</b> 스크린 카드나 눈금이 인쇄된 종이를 쓰면 뒤에서도 비쳐 보여요. 투명 자를 쓴다면 카메라 쪽(종이 뒤쪽)에 붙여요.</li>
-      <li><b>정면에서 찍으면</b> 스크린 카드 네 귀퉁이의 검은 원이 화면에 다 나오지 않아도 돼요. 비스듬히 찍을 때만 원 4개가 모두 보여야 앱이 펴 줄 수 있어요.</li>
+      <li><b>스크린 카드 v3</b>는 가로·세로 눈금이 만나는 <b>T자 눈금</b>으로 사진을 펴요. 만나는 곳과 세로 눈금이 1 cm 넘게 화면에 들어오게 찍으면, 네 귀퉁이의 원은 안 보여도 돼요. (v2 카드는 원 4개가 보여야 펴 줘요.)</li>
       <li>플래시는 끄고, 팔꿈치를 책상에 대 흔들리지 않게 찍어요.</li>
     </ul>
   </div>
@@ -231,7 +240,7 @@ details.why>summary{color:var(--img)}
     <div class="small" id="resCmp"></div>
     <div class="small mut" id="envOut" style="margin-top:6px"></div>
   </div>
-  <details class="why" open><summary>Δy = λL / d 는 어디서 나올까요?</summary>
+  <details class="why" open data-for="double"><summary>Δy = λL / d 는 어디서 나올까요?</summary>
     <svg viewBox="0 0 340 170" role="img" aria-label="이중슬릿에서 스크린의 한 점까지 가는 두 빛의 경로차">
       <rect x="40" y="10" width="6" height="150" fill="#cfd5da"/>
       <rect x="40" y="62" width="6" height="8" fill="#0b0f12"/><rect x="40" y="100" width="6" height="8" fill="#0b0f12"/>
@@ -262,10 +271,45 @@ details.why>summary{color:var(--img)}
     <p class="now" id="exNow">무늬 간격을 먼저 재면 여기에 계산 과정이 나와요.</p>
     <p class="small mut">단위를 모두 mm로 맞춰서 계산해요. 1 cm = 10 mm, 1 nm = 0.000001 mm예요.</p>
   </details>
-  <details class="why"><summary>무늬가 몇 개씩 묶여 보이는 까닭과 슬릿 폭</summary>
+  <details class="why" data-for="double grating"><summary>무늬가 몇 개씩 묶여 보이는 까닭과 슬릿 폭</summary>
     <p>슬릿 하나하나에도 폭 a가 있어서, 한 슬릿을 지난 빛끼리도 서로 간섭해요(단일 슬릿 회절). 이 빛은 <b>a·sinθ = λ, 2λ, …</b>인 방향에서 어두워져요. 이중슬릿 무늬에 이 어두운 줄이 겹치면 그 자리의 무늬가 사라지고, 무늬가 몇 개씩 묶여 보여요('사라지는 차수').</p>
     <span class="eq">묶음 간격 ≈ λL / a&nbsp;&nbsp;→&nbsp;&nbsp;a ≈ λL / 묶음 간격</span>
     <p>그래서 무늬 묶음 간격을 재면 슬릿 하나의 폭도 어림할 수 있어요. 묶음 경계 근처의 무늬는 위치가 가운데 쪽으로 조금 끌려오므로, 무늬 간격은 가운데 무늬들로 재는 게 더 정확해요.</p>
+  </details>
+  <details class="why" open data-for="single grating circle"><summary id="whyAltT">식은 어디서 나올까요?</summary>
+    <div data-for="single">
+      <ol>
+        <li>폭 a인 슬릿을 위·아래 두 반쪽으로 나눠 보면, 짝을 이룬 두 빛의 경로차는 <b>(a/2)·sinθ</b>예요.</li>
+        <li>이 경로차가 반파장(λ/2)이면 모든 짝이 서로 상쇄되어 어두워져요. 그래서 어두운 무늬(극소)는
+          <span class="eq">a · sinθ = m · λ&nbsp;&nbsp; (m = ±1, ±2, …)</span></li>
+        <li>θ가 작으면 sinθ ≈ y / L 이라서 극소 위치는 y<sub>m</sub> = m · λL / a, 이웃한 극소 사이 간격은
+          <span class="eq">Δy = λL / a&nbsp;&nbsp;→&nbsp;&nbsp;a = λL / Δy</span></li>
+        <li>m = 0 자리는 극소가 아니라 가장 밝은 곳이에요. 그래서 가운데 밝은 무늬는 −1과 +1 극소 사이로, 폭이 2Δy예요.</li>
+      </ol>
+    </div>
+    <div data-for="circle">
+      <ol>
+        <li>작은 동그란 구멍을 지난 빛은 동그란 무늬를 만들어요. 가운데의 밝은 원반을 <b>에어리 원반</b>이라고 해요.</li>
+        <li>원은 슬릿과 달리 폭이 가운데서 가장 넓고 가장자리로 갈수록 좁아요. 그래서 어두운 고리 자리가 슬릿보다 조금 바깥이에요.
+          <span class="eq">D · sinθ = 1.22 λ, 2.23 λ, 3.24 λ, …</span></li>
+        <li>θ가 작으면 첫째 어두운 고리의 반지름은
+          <span class="eq">r₁ = 1.22 · λL / D&nbsp;&nbsp;→&nbsp;&nbsp;D = 1.22 · λL / r₁</span></li>
+        <li>고리 사이 간격이 일정하지 않아요(1.22 : 2.23 : 3.24 …). 앱은 고리 번호 대신 이 비율을 가로축에 놓고 직선을 맞춰서, 기울기로 r₁을 구해요.</li>
+        <li>망원경이 두 별을 나눠 볼 수 있는 한계(분해능)도 이 1.22 λ / D 로 정해져요.</li>
+      </ol>
+    </div>
+    <div data-for="grating">
+      <ol>
+        <li>회절격자는 슬릿이 같은 간격 d로 아주 많이 늘어선 거예요. 이웃한 두 슬릿에서 오는 빛의 경로차는 이중슬릿과 같은 <b>d · sinθ</b>예요.</li>
+        <li>모든 이웃 슬릿의 경로차가 파장의 정수배일 때만 모두 보강되어 밝은 점이 생겨요.
+          <span class="eq">d · sinθ = m · λ&nbsp;&nbsp; (m = 0, ±1, ±2, …)</span></li>
+        <li>그래서 밝은 점의 위치는 이중슬릿과 같지만, 슬릿이 많을수록 그 사이가 거의 깜깜해져서 점이 가늘고 또렷해요.</li>
+        <li>θ가 작으면 Δy = λL / d → d = λL / Δy. 엔코더 스트립 150 LPI는 d = 25.4 mm ÷ 150 = 0.169 mm예요.</li>
+        <li>투명한 줄과 검은 줄의 폭이 같으면 짝수 번째 밝은 점(±2, ±4 …)이 거의 사라져요. 그 자리는 차수를 건너뛰어 매겨요.</li>
+      </ol>
+    </div>
+    <p><b>지금 측정값으로 계산해 보면</b></p>
+    <p class="now" id="exNow2"></p>
   </details>
   <h2>무늬 위치 – 차수 그래프</h2>
   <p class="small mut">점들이 직선 위에 잘 놓일수록 측정이 믿을 만해요. 직선의 기울기가 무늬 간격 Δy예요. 아래 막대는 직선에서 벗어난 정도(잔차)예요.</p>
@@ -343,6 +387,49 @@ th:first-child,td:first-child{text-align:left}
 
   </details>
 </section>
+
+<section id="s6" class="step" hidden>
+  <h2>6. 한 걸음 더</h2>
+  <p class="mut">이중슬릿을 해 봤다면, 다른 모양의 틈을 지난 빛도 재 보세요. 하나를 고르면 1~5단계가 그 실험에 맞게 바뀌어요. 같은 사진·축척·무늬 찾기 방법을 그대로 써요.</p>
+  <div class="xgrid">
+    <button class="xpick" data-v="single" aria-pressed="false" type="button">
+      <svg viewBox="0 0 160 64" aria-hidden="true"><rect width="160" height="64" rx="8" fill="#1b2033"/><g fill="#ff3b4e"><rect x="62" y="14" width="36" height="36" rx="8"/><rect x="42" y="20" width="14" height="24" rx="5" opacity=".45"/><rect x="104" y="20" width="14" height="24" rx="5" opacity=".45"/><rect x="26" y="24" width="10" height="16" rx="4" opacity=".22"/><rect x="124" y="24" width="10" height="16" rx="4" opacity=".22"/></g></svg>
+      <strong>단일슬릿</strong><small>틈 하나 → 가운데가 넓은 무늬. 어두운 무늬로 <b>슬릿 폭 a</b>를 구해요.</small><span class="xeq">a · sinθ = mλ</span></button>
+    <button class="xpick" data-v="circle" aria-pressed="false" type="button">
+      <svg viewBox="0 0 160 64" aria-hidden="true"><rect width="160" height="64" rx="8" fill="#1b2033"/><g fill="none" stroke="#ff3b4e"><circle cx="80" cy="32" r="21" stroke-width="3" opacity=".5"/><circle cx="80" cy="32" r="29" stroke-width="2.4" opacity=".28"/></g><circle cx="80" cy="32" r="12" fill="#ff3b4e"/></svg>
+      <strong>원형 구멍</strong><small>바늘구멍 → 동그란 고리 무늬. 첫째 어두운 고리로 <b>구멍 지름 D</b>를 구해요.</small><span class="xeq">r₁ = 1.22 λL / D</span></button>
+    <button class="xpick" data-v="grating" aria-pressed="false" type="button">
+      <svg viewBox="0 0 160 64" aria-hidden="true"><rect width="160" height="64" rx="8" fill="#1b2033"/><g fill="#ff3b4e"><circle cx="80" cy="32" r="6"/><circle cx="57" cy="32" r="5" opacity=".8"/><circle cx="103" cy="32" r="5" opacity=".8"/><circle cx="34" cy="32" r="4" opacity=".55"/><circle cx="126" cy="32" r="4" opacity=".55"/><circle cx="12" cy="32" r="3" opacity=".3"/><circle cx="148" cy="32" r="3" opacity=".3"/></g></svg>
+      <strong>다중슬릿 (회절격자)</strong><small>틈 여러 개 → 가늘고 또렷한 밝은 점. <b>격자 간격 d</b>를 구해요.</small><span class="xeq">d · sinθ = mλ</span></button>
+  </div>
+  <div class="card" id="xNone"><b>지금은 이중슬릿을 재고 있어요.</b><p class="small mut" style="margin:4px 0 0">위에서 실험을 하나 고르세요. 언제든 이중슬릿으로 돌아올 수 있어요.</p></div>
+  <div class="card xpanel" id="xPanel" hidden>
+    <div data-for="single"><h3>단일슬릿 실험</h3>
+      <ul class="small">
+        <li><b>준비물:</b> 단일슬릿(폭 0.05~0.2 mm), 레이저, 스크린 카드. L은 40 cm 정도로 해요.</li>
+        <li>가운데 밝은 무늬가 넓고, 양옆 무늬는 그 절반 폭이에요. 가운데가 하얗게 뭉개지지 않게 밝기를 낮춰 찍어요.</li>
+        <li>3단계에서 앱이 <b>어두운 무늬(극소)</b>를 ±1, ±2 … 로 찾아요. 가운데(0)는 극소가 아니라서 번호가 없어요.</li>
+        <li>4단계에서 '슬릿 폭 a'를 고르면 a = λL / Δy 로 구해요.</li>
+      </ul></div>
+    <div data-for="circle"><h3>원형 구멍 실험</h3>
+      <ul class="small">
+        <li><b>준비물:</b> 원형 구멍 슬라이드(지름 0.1~0.3 mm) 또는 알루미늄 포일에 가는 바늘로 뚫은 구멍, 레이저, 스크린 카드.</li>
+        <li>방을 어둡게 하고, 가운데 밝은 원반이 하얗게 뭉개지지 않을 만큼 밝기를 낮춰 찍어요. 고리는 아주 어두우니 L을 짧게(20~40 cm) 하면 잘 보여요.</li>
+        <li>3단계에서 <b>빨간 선이 원의 중심을 지나게</b> 맞추세요. 고리가 굽어 있어서 앱이 측정 띠 폭을 좁게 잡아요.</li>
+        <li>고리 사이 간격은 일정하지 않아요(1.22 : 2.23 : 3.24 …). 앱이 이 비율로 맞춰서 첫째 어두운 고리의 반지름 r₁을 구하고, 4단계에서 D = 1.22 λL / r₁ 로 계산해요.</li>
+      </ul></div>
+    <div data-for="grating"><h3>다중슬릿(회절격자) 실험</h3>
+      <ul class="small">
+        <li><b>준비물:</b> 엔코더 스트립(150 LPI → d = 0.169 mm, 180 LPI → 0.141 mm) 조각이나 회절격자 슬라이드, 레이저, 스크린 카드.</li>
+        <li>밝은 점이 가늘고 또렷해서 이중슬릿보다 재기 쉬워요. 점이 너무 멀리 퍼지면 L을 줄여요.</li>
+        <li>투명:불투명이 1:1이면 짝수 차수가 약하거나 사라져요. 앱이 간격을 2배로 잡았다면 3단계의 '간격 ½로'를 누르세요.</li>
+        <li>4단계에서 '격자 간격 d'를 고르면 d = λL / Δy 로 구해요. 표시값(예: 0.169 mm)을 넣으면 파장을 구할 수도 있어요.</li>
+      </ul></div>
+    <div class="xres" id="xRes"></div>
+    <div class="row"><button class="pri" data-goto="1" type="button">1단계: 사진 찍으러 가기</button><button data-goto="3" type="button">3단계: 무늬 확인</button><button data-goto="4" type="button">4단계: 계산</button></div>
+    <p class="small mut" style="margin:6px 0 0">사진을 이미 넣었다면 실험을 바꿔도 사진·축척은 그대로예요. 무늬만 새 실험에 맞게 다시 찾아요.</p>
+  </div>
+</section>
 </div>
 
 <style>
@@ -366,7 +453,7 @@ th:first-child,td:first-child{text-align:left}
     <ol class="gl">
       <li><b>스크린 종이 뒤쪽에서, 가까이</b> 다가가 찍어요. 무늬와 눈금이 화면을 가득 채우면 좋아요.</li>
       <li><b>밝기를 낮춰요.</b> 화면에서 무늬를 길게 눌러 초점·노출을 고정하고, 밝기 막대를 내려서 <b>가운데 무늬들이 또렷하게 나뉠 때</b> 찍어요.</li>
-      <li><b>정면에서 찍어요.</b> 휴대폰 화면이 종이와 나란하면 카드 네 귀퉁이의 원은 화면 밖으로 나가도 괜찮아요.</li>
+      <li><b>T자 눈금이 보이게</b> 찍어요. 가로·세로 눈금이 만나는 곳과 세로 눈금 1 cm 이상이 화면에 들어오면, 조금 비스듬해도 앱이 펴 줘요. 네 귀퉁이의 원은 안 보여도 괜찮아요.</li>
       <li><b>눈금이 무늬 바로 옆에</b> 함께 들어오게 해요.</li>
       <li>플래시는 끄고, 팔꿈치를 책상에 대 흔들리지 않게 해요.</li>
     </ol>
@@ -400,73 +487,126 @@ th:first-child,td:first-child{text-align:left}
   </div>
 </div>
 <style id="theme">
-/* ===== 흑백 알약 디자인 (DESIGN.md) — 측정 표시 색(빨강·노랑·청록)과 사진·그래프 판(검정)만 유지 ===== */
-:root{color-scheme:light;--bg:#ffffff;--panel:#efefef;--panel2:#f3f3f3;--line:#e2e2e2;--ink:#000000;--mut:#5e5e5e;--mute2:#afafaf;--mid:#4b4b4b;--elev:#282828;--pressed:#e2e2e2}
-body{background:#ffffff;color:#000000;font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:24px;word-break:keep-all;overflow-wrap:break-word}
-h1{font-weight:700;letter-spacing:0;line-height:1.22}
-h2{font-size:24px;line-height:32px;font-weight:700;letter-spacing:0}
-b,strong{font-weight:600}
-.mut{color:#5e5e5e}
-button,.btn{font-family:inherit;font-size:16px;font-weight:500;line-height:20px;min-height:44px;padding:12px 16px;border-radius:999px;border:0;background:#efefef;color:#000000;box-shadow:none}
-button:hover,.btn:hover{background:#e2e2e2}
-button:active,.btn:active{background:#e2e2e2}
-button.pri,.btn.pri{background:#000000!important;color:#ffffff!important;border:0!important;font-weight:500}
-button.pri:hover,.btn.pri:hover{background:#282828!important}
-button.on{background:#000000;color:#ffffff;border:0;font-weight:500}
-button.on:hover{background:#282828}
+/* ===== 무선 충전 앱과 같은 디자인: 흰 바탕 + 보라(#5645d4) 포인트, 남색 글자, 측정 표시 색(빨강·노랑·청록)과 사진·그래프 판(짙은 남색)은 유지 ===== */
+:root{color-scheme:light;--bg:#f9f9fb;--panel:#ffffff;--panel2:#f5f6fa;--line:#e1e4eb;--ink:#18233d;--mut:#59657a;--pri:#5645d4;--pri2:#efedff;--navy:#111b35;--fig:#1b2033}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.62;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.018em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;padding:0 28px 64px}
+header{display:flex;align-items:center;gap:13px;padding:24px 0 16px}
+header h1{font-size:25px;font-weight:760;letter-spacing:-.045em;line-height:1.25;margin:0}
+header p{font-size:14px;line-height:1.45;margin:4px 0 0;color:var(--mut)}
+.brand{display:grid;place-items:center;background:#ece9ff;color:var(--pri);width:50px;height:50px;border-radius:15px;flex:none}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e1e3ea;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:550;color:var(--mut);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 4px #5645d41f}
+h2{font-size:21px;line-height:1.3;font-weight:740;letter-spacing:-.035em;margin:26px 0 10px}
+h3{font-size:17px;letter-spacing:-.03em;margin:0 0 6px}
+b,strong{font-weight:650}
+.mut{color:var(--mut)}
+button,.btn{font-family:inherit;letter-spacing:inherit;font-size:15px;font-weight:620;line-height:1.3;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);box-shadow:none;-webkit-tap-highlight-color:transparent}
+button:hover,.btn:hover{background:#eeecff;color:var(--pri);border-color:#d8d2ff}
+button:active,.btn:active{background:#e5e0ff}
+button.pri,.btn.pri{background:var(--pri)!important;color:#fff!important;border:1px solid var(--pri)!important;font-weight:660}
+button.pri:hover,.btn.pri:hover{background:#4534b3!important}
+button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:640}
+button.on:hover{background:#24305a;color:#fff}
 button:disabled{opacity:.4}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within{outline:2px solid #000000;outline-offset:2px}
-input,select,textarea{font-family:inherit;font-size:16px;min-height:48px;padding:12px 16px;border-radius:8px;border:0;background:#efefef;color:#000000}
-input::placeholder,textarea::placeholder{color:#afafaf}
-input[type=range]{background:transparent;padding:0;min-height:40px;accent-color:#000000}
-input[type=checkbox]{width:auto;min-height:0;accent-color:#000000}
-.card{background:#efefef;border-radius:16px;padding:24px;margin:12px 0}
-.msg{font-size:16px;line-height:24px;padding:12px 16px;border-radius:12px;background:#f3f3f3;color:#000000;margin:8px 0}
-.msg.warn{border-left:4px solid #ffc857}.msg.good{border-left:4px solid #7bd88f}.msg.bad{border-left:4px solid #ff3b4e}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-within,summary:focus-visible{outline:3px solid #8376ec;outline-offset:2px}
+input,select,textarea{font-family:inherit;font-size:16px;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#9aa2b1}
+input[type=range]{background:transparent;border:0;padding:0;min-height:36px;accent-color:var(--pri)}
+input[type=checkbox]{width:auto;min-height:0;accent-color:var(--pri)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:12px 0}
+.msg{font-size:15px;line-height:1.55;padding:11px 14px;border-radius:10px;background:var(--panel2);color:var(--ink);margin:8px 0;border:0}
+.msg.warn{background:#fff6e0;color:#5e4300;border-left:4px solid #e0a106}.msg.good{background:#e9f6ef;color:#14532d;border-left:4px solid #1e8e5a}.msg.bad{background:#fdecec;color:#7f1d1d;border-left:4px solid #e5484d}
 table{font-size:14px}
-th{color:#5e5e5e;font-weight:500;background:#efefef}
-th,td{border-bottom:1px solid #e2e2e2;padding:12px 16px}
-code{color:#4b4b4b}
+th{color:var(--mut);font-weight:600;background:var(--panel2)}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px}
+a{color:var(--pri)}
 
-.wrap{padding:0 16px 64px}
-h1{font-size:clamp(28px,7.5vw,36px);margin:24px 0 8px}
-.tabs{background:#ffffff;border-bottom:1px solid #e2e2e2;gap:6px;padding:8px 0}
-.tabs button{border-radius:36px;font-size:14px;line-height:16px;padding:6px 2px;background:#efefef}
-.tabs button b{font-size:18px;line-height:22px;font-weight:700}
-.tabs button[aria-selected=true]{background:#000000;color:#ffffff}
-#view{background:#000000;border:0;border-radius:16px}
-#busy{color:#ffffff;background:rgba(0,0,0,.6)}
-#empty{color:#afafaf}
-#empty button:not(.pri){background:#282828;color:#ffffff}
-#prof,#fitFig,#recFig{background:#000000;border:0;border-radius:16px}
-.vhint{font-size:14px;color:#5e5e5e}
-.read div{font-size:14px;color:#5e5e5e}.read strong{color:#000000;font-weight:700;font-size:24px;line-height:32px}
-.big{font-weight:700;color:#000000}
-.seg{gap:8px}
-.seg button{border-radius:999px}
-details{background:#efefef;border-radius:16px;padding:16px 20px;margin:8px 0}
-summary{font-weight:500;color:#000000;min-height:24px}
-details.why{background:#ffffff;border:0;border-top:1px solid #e2e2e2;border-bottom:1px solid #e2e2e2;border-radius:0;padding:16px 0}
-details.why>summary{color:#000000}
-.why p,.why li{font-size:16px;line-height:26px;color:#000000}
-.eq{background:#f3f3f3;border-radius:8px;color:#000000}
-.why svg{background:#000000;border-radius:12px}
-.now{color:#000000;font-weight:700;text-decoration:underline}
-.bar{background:#000000;border-radius:999px}
-.ends .small{color:#5e5e5e}
-#guide{background:rgba(0,0,0,.6)}
-.gsheet{background:#ffffff;border-radius:16px 16px 0 0;padding:24px 16px calc(16px + env(safe-area-inset-bottom))}
-.gex figure{background:#000000;color:#ffffff;border-radius:16px;font-size:14px}
-.gl{font-size:16px;line-height:24px}
-#camBar{background:#ffffff}
+/* 단계 탭: 밑줄형 */
+.tabs{background:var(--bg);border-bottom:1px solid #dfe2e9;padding:0;gap:0;grid-template-columns:repeat(6,minmax(0,1fr))}
+.tabs button{position:relative;flex-direction:row;gap:8px;border:0;border-radius:0;background:none;color:#667184;font-size:15px;font-weight:620;padding:13px 2px;min-height:50px}
+.tabs button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#e9ebf1;font-size:13px;font-weight:700}
+.tabs button:hover{background:none;color:var(--pri)}
+.tabs button[aria-selected=true]{background:none;color:var(--pri);font-weight:750}
+.tabs button[aria-selected=true] b{background:var(--pri);color:#fff}
+.tabs button[aria-selected=true]:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--pri);border-radius:5px}
+.tabs .moreTab:not([aria-selected=true]){color:#4938bf}
+.modeBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:8px 8px 8px 14px;background:#f1efff;border:1px solid #d8d2ff;border-radius:12px;color:#3b2d9e;font-size:14px}
+.modeBar button{min-height:34px;padding:5px 12px;font-size:13px;border-radius:8px}
+
+/* 사진·그래프 판 */
+#view{background:var(--fig);border:0;border-radius:18px}
+#busy{color:#fff;background:rgba(17,27,53,.6)}
+#empty{color:#aab3c5}
+#empty button:not(.pri){background:#2a3150;color:#fff;border-color:#2a3150}
+#prof,#fitFig,#recFig{background:var(--fig);border:0;border-radius:16px}
+.vhint{font-size:13.5px;color:var(--mut)}
+.vtool label{color:var(--mut)}
+.read div{font-size:14px;color:var(--mut)}.read strong{color:var(--ink);font-weight:740;font-size:24px;line-height:1.3}
+.big{font-weight:760;color:var(--pri);letter-spacing:-.03em}
+.lab label{color:#3a4660}
+
+/* 세그먼트 */
+.seg{gap:2px;background:#fff;border:1px solid #dfe2ec;border-radius:12px;padding:3px;box-shadow:0 2px 4px #17204407}
+.seg button{border:0;border-radius:9px;background:transparent;color:#556078;font-size:14.5px;min-height:38px;padding:7px 8px}
+.seg button:hover{background:#eeecff;color:var(--pri)}
+.seg button.on{background:var(--navy);color:#fff}
+
+/* 접는 상자 */
+details{background:#fff;border:1px solid #dedfe8;border-radius:14px;padding:0 18px;margin:10px 0}
+summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-weight:680;color:var(--ink);min-height:50px;padding:12px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;margin-left:auto;margin-right:4px;transform:rotate(45deg);border:solid #58627a;border-width:0 2px 2px 0;flex:none}
+details[open]>summary:after{transform:rotate(225deg)}
+details[open]{padding-bottom:14px}
+details.why{background:#f6f5ff;border:1px solid #e6e2fb;border-radius:14px;padding:0 18px}
+details.why[open]{padding-bottom:14px}
+details.why>summary{color:#3b2d9e}
+.why p,.why li{font-size:15.5px;line-height:1.7;color:var(--ink)}
+.eq{background:#fff;border:1px solid #e6e2fb;border-radius:8px;color:var(--ink)}
+.why svg{background:var(--fig);border-radius:12px}
+.now{color:#3b2d9e;font-weight:650}
+.bar{background:var(--pri);border-radius:999px}
+.ends .small{color:var(--mut)}
+
+/* 안내 시트, 카메라 */
+#guide{background:rgba(12,18,41,.6)}
+.gsheet{background:#fff;border-radius:18px 18px 0 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom))}
+.gex figure{background:var(--fig);color:#fff;border-radius:14px;font-size:14px}
+.gl{font-size:15.5px;line-height:1.6}
+#camBar{background:#fff}
 #saveWarn{position:sticky;top:0;z-index:6}
-footer,.foot{color:#5e5e5e}
-a{color:#0000ee}
+footer,.foot{color:var(--mut)}
+.pm button,.selbar button{padding:10px 6px;white-space:nowrap}
 
-.card button:not(.pri):not(.on),details button:not(.pri):not(.on),.gsheet button:not(.pri):not(.on),.tile button:not(.pri):not(.on){background:#ffffff}
-.card button:not(.pri):not(.on):hover,details button:not(.pri):not(.on):hover{background:#e2e2e2}
-.card input,.card select,details input,details select,.mbox input,.mbox textarea{background:#ffffff}
-.pm button,.selbar button{padding:12px 6px;white-space:nowrap}
+/* 6. 한 걸음 더 */
+.xgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.xpick{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;padding:14px;border-radius:16px;border:1px solid var(--line);background:#fff;min-height:0;font-weight:500}
+.xpick svg{width:100%;height:auto;display:block;border-radius:10px;margin-bottom:4px}
+.xpick strong{font-size:17px;font-weight:720;letter-spacing:-.03em}
+.xpick small{font-size:13.5px;color:var(--mut);line-height:1.5;font-weight:450}
+.xpick .xeq{font-size:13.5px;font-weight:650;color:#4938bf;background:var(--pri2);border-radius:8px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.xpick:hover{border-color:#bdb3f5;background:#fbfaff;color:var(--ink)}
+.xpick.cur{border:2px solid var(--pri);background:#f6f4ff;padding:13px}
+.xpick.cur strong{color:var(--pri)}
+.xpanel ul{margin:6px 0 10px;padding-left:1.2em}.xpanel li{margin:4px 0}
+.xres{background:var(--pri2);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15px;color:#2a1f80}
+
+@media(max-width:760px){.xgrid{grid-template-columns:1fr}.xpick{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:12px;align-items:center}.xpick svg{grid-row:1/4;margin:0}}
+@media(max-width:620px){
+ .wrap{padding:0 12px 40px}
+ header{padding:16px 0 8px;gap:8px}header h1{font-size:clamp(18px,5.2vw,23px);letter-spacing:-.055em}header p{display:none}.brand{width:40px;height:40px;border-radius:12px}.brand svg{width:28px;height:28px}
+ .pill{font-size:11px;padding:4px 8px;gap:5px}
+ .tabs button{font-size:clamp(10.5px,3.1vw,13px);padding:12px 0;min-height:46px;flex-direction:column;gap:2px;line-height:1.15}
+ .tabs button b{width:18px;height:18px;font-size:11px;border-radius:5px}
+ .card{padding:16px}
+ details,details.why{padding:0 13px}
+ .seg button{font-size:13px;padding:6px 4px}
+ h2{font-size:19px}
+}
+.card button:not(.pri):not(.on),details button:not(.pri):not(.on),.gsheet button:not(.pri):not(.on){background:#fff}
+.card button:not(.pri):not(.on):hover,details button:not(.pri):not(.on):hover{background:#eeecff}
+.card input,.card select,details input,details select{background:#fff}
 </style>
 <script>
 const STANDALONE=true;
@@ -836,21 +976,148 @@ function findCard(data,w,h){
   if(!best||best.sc>1.6)return null;return best}
 function cardRegion(H,maxDim){const [X0,Y0,X1,Y1]=CARD.region;let s=0;for(const [x,y] of [[5,5],[65,5],[65,29],[5,29],[35,17]])s=Math.max(s,skew(H,x,y).s);s=Math.min(s,maxDim/(X1-X0));return {X0,Y0,X1,Y1,s}}
 
+// ---- T자 눈금 (스크린 카드 v3): 굵은 가로 기준선과 세로 기준선이 직각으로 만나는 곳을 원점으로 사진을 편다 ----
+// 카드 좌표(mm): X = 가로 기준선을 따라(만나는 곳이 0), Y = 세로 기준선이 뻗은 쪽이 +. 회색 창은 Y = -24 ~ 0.
+const TEE={region:[-34,-28,34,4],win:[-30,-24,30,0],focus:[0,-12]};
+function findTee(data,w,h,opt){opt=opt||{};
+  const f=Math.max(1,Math.ceil(Math.max(w,h)/(opt.ds||900))),w2=Math.floor(w/f),h2=Math.floor(h/f),n2=w2*h2,Lm=new Float32Array(n2);
+  for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){let s=0;for(let j=0;j<f;j++)for(let i=0;i<f;i++){const k=((y*f+j)*w+x*f+i)*4;s+=0.3*data[k]+0.59*data[k+1]+0.11*data[k+2]}Lm[y*w2+x]=s/(f*f)}
+  const I=new Float64Array((w2+1)*(h2+1));for(let y=0;y<h2;y++){let r=0;for(let x=0;x<w2;x++){r+=Lm[y*w2+x];I[(y+1)*(w2+1)+x+1]=I[y*(w2+1)+x+1]+r}}
+  const R=Math.max(6,Math.round(Math.max(w2,h2)/45));
+  const mean=(x,y)=>{const x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(w2,x+R+1),y1=Math.min(h2,y+R+1);return (I[y1*(w2+1)+x1]-I[y0*(w2+1)+x1]-I[y1*(w2+1)+x0]+I[y0*(w2+1)+x0])/((x1-x0)*(y1-y0))};
+  const D=new Float32Array(n2);const pts=[];
+  for(let y=1;y<h2-1;y++)for(let x=1;x<w2-1;x++){const m=mean(x,y),L=Lm[y*w2+x],d=(m-L)/(m+8);if(d>0)D[y*w2+x]=d;if(d>0.25&&m-L>10)pts.push(x,y)}
+  if(pts.length<200)return null;
+  // 허프 변환으로 긴 직선 찾기
+  const NA=360,diag=Math.ceil(Math.hypot(w2,h2)),NR=2*diag+1,acc=new Int32Array(NA*NR),cs=new Float32Array(NA),sn=new Float32Array(NA);
+  for(let a=0;a<NA;a++){cs[a]=Math.cos(a*Math.PI/NA);sn[a]=Math.sin(a*Math.PI/NA)}
+  for(let k=0;k<pts.length;k+=2){const x=pts[k],y=pts[k+1];for(let a=0;a<NA;a++)acc[a*NR+Math.round(x*cs[a]+y*sn[a])+diag]++}
+  const lines=[],minV=Math.max(30,0.08*Math.max(w2,h2));
+  for(let it=0;it<18;it++){let bi=-1,bv=minV;for(let i=0;i<acc.length;i++)if(acc[i]>bv){bv=acc[i];bi=i}if(bi<0)break;
+    const a=Math.floor(bi/NR),r=bi%NR-diag;lines.push({a,r,v:bv});
+    const RS=Math.max(10,Math.round(0.02*Math.max(w2,h2)));for(let da=-6;da<=6;da++){const aa=(a+da+NA)%NA,flip=(a+da<0||a+da>=NA);for(let dr=-RS;dr<=RS;dr++){const rr=(flip?-r:r)+dr+diag;if(rr>=0&&rr<NR)acc[aa*NR+rr]=0}}}
+  const sD=(x,y)=>{if(x<0||y<0||x>w2-1.001||y>h2-1.001)return 0;const i=x|0,j=y|0,fx=x-i,fy=y-j,k=j*w2+i;return D[k]*(1-fx)*(1-fy)+D[k+1]*fx*(1-fy)+D[k+w2]*(1-fx)*fy+D[k+w2+1]*fx*fy};
+  const acorr=v=>{const n=v.length;let m=0;for(const q of v)m+=q;m/=n;const z=v.map(q=>q-m);let a0=0;for(const q of z)a0+=q*q;if(a0<=0)return null;
+    const hi=Math.min(60,Math.floor(n/5)),ac=[];for(let L=0;L<=hi+1;L++){let s=0;for(let i=0;i+L<n;i++)s+=z[i]*z[i+L];ac.push(s/a0)}
+    const pk=[];for(let L=3;L<=hi;L++)if(ac[L]>ac[L-1]&&ac[L]>=ac[L+1])pk.push({T:L,s:ac[L]});if(!pk.length)return null;
+    let mx=pk.reduce((m,q)=>q.s>m.s?q:m,pk[0]);
+    // 기본 주기: 2배·3배 자리에도 봉우리가 있어야 진짜 눈금 간격
+    const at=L=>{let b=-1;for(let k=Math.max(1,Math.round(L)-1);k<=Math.min(ac.length-2,Math.round(L)+1);k++)b=Math.max(b,ac[k]);return b};
+    for(const q of pk){if(q.s<0.6*mx.s)continue;if(2*q.T<=hi&&at(2*q.T)<0.6*q.s)continue;return {T:q.T,s:q.s}}return mx};
+  for(const Ln of lines){const c=cs[Ln.a],s=sn[Ln.a];Ln.n={x:c,y:s};Ln.u={x:-s,y:c};Ln.p={x:c*Ln.r,y:s*Ln.r};
+    // 선분 범위
+    let run0=0,best=[0,0],gap=0,start=null;const gmax=Math.max(4,Math.round(0.012*Math.max(w2,h2)));
+    for(let t=-diag;t<=diag;t++){const x=Ln.p.x+Ln.u.x*t,y=Ln.p.y+Ln.u.y*t;let on=false;for(let o=-2.5;o<=2.5;o+=1.25){if(sD(x+c*o,y+s*o)>0.2){on=true;break}}
+      if(on){if(start===null)start=t;gap=0;if(t-start>best[1]-best[0])best=[start,t]}else if(start!==null){gap++;if(gap>gmax){start=null;gap=0}}}
+    Ln.t0=best[0];Ln.t1=best[1];Ln.len=best[1]-best[0];
+    {const pr=[];for(let o=-14;o<=14;o++){let sm=0,cn=0;for(let t=Ln.t0;t<=Ln.t1;t+=3){sm+=sD(Ln.p.x+Ln.u.x*t+c*o,Ln.p.y+Ln.u.y*t+s*o);cn++}pr.push(cn?sm/cn:0)}
+      const mx=Math.max(...pr.slice(10,19));let wd=0;for(const v of pr)if(v>0.5*mx)wd++;Ln.thick=wd;
+      const sL=o=>{let sm=0,cn=0;for(let t=Ln.t0;t<=Ln.t1;t+=3){const x=Math.round(Ln.p.x+Ln.u.x*t+c*o),y=Math.round(Ln.p.y+Ln.u.y*t+s*o);if(x>=0&&y>=0&&x<w2&&y<h2){sm+=Lm[y*w2+x];cn++}}return cn?sm/cn:0};
+      const l1=sL(-22),l2=sL(22);Ln.edge=Math.min(l1,l2)<0.55*Math.max(l1,l2)}
+    {let on=0,tot=0;for(let t=Ln.t0;t<=Ln.t1;t++){tot++;const x=Ln.p.x+Ln.u.x*t,y=Ln.p.y+Ln.u.y*t;if(Math.max(sD(x,y),sD(x+c,y+s),sD(x-c,y-s),sD(x+2*c,y+2*s),sD(x-2*c,y-2*s))>0.2)on++}Ln.cont=tot?on/tot:0}
+    // 한쪽 옆에 일정한 간격의 눈금이 있는지
+    Ln.tick=null;if(Ln.len<minV)continue;
+    for(const side of [1,-1])for(let o=2;o<=16;o++){const v=[];for(let t=Ln.t0;t<=Ln.t1;t++)v.push(sD(Ln.p.x+Ln.u.x*t+c*side*o,Ln.p.y+Ln.u.y*t+s*side*o));const q=acorr(v);if(q&&q.s>0.25&&(!Ln.tick||q.s>Ln.tick.s))Ln.tick={side,o,T:q.T,s:q.s}}}
+  const cand=lines.filter(L=>L.tick&&L.cont>0.75&&L.thick<=Math.max(4,0.9*L.tick.T)&&!L.edge);if(opt.debug)console.log('lines',lines.length,'with ticks',cand.length,lines.map(L=>[L.a,L.r,L.len,L.thick,L.edge?'E':'',L.cont&&L.cont.toFixed(2),L.tick&&L.tick.T,L.tick&&L.tick.s.toFixed(2)]));
+  const pairs=[];
+  for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++){const A=cand[i],B=cand[j];let da=Math.abs(A.a-B.a)%NA;da=Math.min(da,NA-da)*180/NA;if(da<50)continue;
+    const det=A.n.x*B.n.y-A.n.y*B.n.x;if(Math.abs(det)<1e-6)continue;const P={x:(A.r*B.n.y-B.r*A.n.y)/det,y:(B.r*A.n.x-A.r*B.n.x)/det};
+    const ok=L=>{const t=(P.x-L.p.x)*L.u.x+(P.y-L.p.y)*L.u.y;return t>L.t0-0.12*L.len&&t<L.t1+0.12*L.len};if(!ok(A)||!ok(B))continue;
+    pairs.push({A,B,P,sc:A.tick.s*B.tick.s*Math.sqrt(A.len*B.len)})}
+  pairs.sort((a,b)=>b.sc-a.sc);
+  let best=null;for(const bp of pairs.slice(0,8)){const r=evalPair(bp);if(opt.debug)console.log('PAIR',bp.A.a,bp.A.r,bp.B.a,bp.B.r,bp.sc.toFixed(0),r&&{nX:r.nX,nY:r.nY,q:r.q.toFixed(1),pxmm:r.pxmm.toFixed(1)});if(r&&(!best||r.q>best.q))best=r}
+  return best;
+  function evalPair(bp){
+  const side2=L=>{const t=(bp.P.x-L.p.x)*L.u.x+(bp.P.y-L.p.y)*L.u.y,e1=Math.max(0,t-L.t0),e2=Math.max(0,L.t1-t);return {t,e1,e2,two:Math.min(e1,e2)/Math.max(1,Math.max(e1,e2))}};
+  let X=bp.A,Y=bp.B,sa=side2(X),sb=side2(Y);
+  if(sb.two>sa.two+0.15||(Math.abs(sb.two-sa.two)<=0.15&&Math.abs(Y.u.x)>Math.abs(X.u.x))){[X,Y]=[Y,X];[sa,sb]=[sb,sa]}
+  // ---- 원본 해상도에서 다듬기 ----
+  const lum=(x,y)=>{if(x<0||y<0||x>w-1.001||y>h-1.001)return NaN;const i=x|0,j=y|0,fx=x-i,fy=y-j,q=k=>0.3*data[k]+0.59*data[k+1]+0.11*data[k+2],k=(j*w+i)*4;
+    return q(k)*(1-fx)*(1-fy)+q(k+4)*fx*(1-fy)+q(k+w*4)*(1-fx)*fy+q(k+w*4+4)*fx*fy};
+  const refine=(L,tExclude)=>{let p={x:L.p.x*f,y:L.p.y*f};const u=L.u,n=L.n,T=L.tick.T*f,hw=Math.max(3,1.0*T);const ps=[];
+    for(let k=0;k<=40;k++){const t=(L.t0+(L.t1-L.t0)*k/40)*f;if(Math.abs(t-tExclude*f)<3*T)continue;const cx=p.x+u.x*t,cy=p.y+u.y*t;const vs=[];
+      for(let o=-hw;o<=hw;o+=0.5)vs.push([o,lum(cx+n.x*o,cy+n.y*o)]);if(vs.some(q=>isNaN(q[1])))continue;
+      const bg=Math.max(vs[0][1],vs[vs.length-1][1]);let sw=0,so=0;for(const [o,v] of vs){const d=Math.max(0,bg-v);sw+=d*d;so+=d*d*o}if(sw>0)ps.push({x:cx+n.x*so/sw,y:cy+n.y*so/sw})}
+    if(ps.length<6)return null;let mx=0,my=0;for(const q of ps){mx+=q.x;my+=q.y}mx/=ps.length;my/=ps.length;let sxx=0,syy=0,sxy=0;for(const q of ps){sxx+=(q.x-mx)**2;syy+=(q.y-my)**2;sxy+=(q.x-mx)*(q.y-my)}
+    const th=0.5*Math.atan2(2*sxy,sxx-syy);let ux=Math.cos(th),uy=Math.sin(th);if(ux*u.x+uy*u.y<0){ux=-ux;uy=-uy}return {p:{x:mx,y:my},u:{x:ux,y:uy},n:{x:-uy,y:ux},T}};
+  const rX=refine(X,sa.t),rY=refine(Y,sb.t);if(!rX||!rY)return null;
+  const det=rX.u.x*(-rY.u.y)-rX.u.y*(-rY.u.x);if(Math.abs(det)<1e-6)return null;
+  const bx=rY.p.x-rX.p.x,by=rY.p.y-rX.p.y,tt=(bx*(-rY.u.y)-by*(-rY.u.x))/det;const O={x:rX.p.x+rX.u.x*tt,y:rX.p.y+rX.u.y*tt};
+  // 방향: X는 사진 오른쪽(또는 아래)으로, Y는 세로 기준선이 더 길게 뻗은 쪽으로
+  let dX={...rX.u};if(dX.x<-1e-9||(Math.abs(dX.x)<1e-9&&dX.y<0))dX={x:-dX.x,y:-dX.y};
+  let dY={...rY.u};{const sgn=((Y.u.x*rY.u.x+Y.u.y*rY.u.y)>0?1:-1)*(sb.e2>=sb.e1?1:-1);dY={x:dY.x*sgn,y:dY.y*sgn}}
+  // 눈금 위치 → 1차원 사영 맞춤 t(n) = (a n + b)/(c n + 1)
+  const axisFit=(d,T0g,tmin,tmax,excl)=>{const nn={x:-d.y,y:d.x};let best=null;const scs=[];
+    for(const side of [1,-1]){let T=T0g;const prof=[];for(let t=tmin;t<=tmax;t+=0.5){let s=0,c=0;for(let o=0.55*T;o<=0.95*T;o+=Math.max(0.5,T*0.08)){const v=lum(O.x+d.x*t+nn.x*side*o,O.y+d.y*t+nn.y*side*o);if(!isNaN(v)){s+=v;c++}}prof.push(c?s/c:NaN)}
+      // 눈금 = 어두운 골짜기
+      const N=prof.length,g=new Float32Array(N),bgv=new Float32Array(N);const sm=(src,dst,sg)=>{const r=Math.ceil(sg*3);for(let i=0;i<N;i++){let s=0,c=0;for(let k=-r;k<=r;k++){const v=src[i+k];if(v===undefined||isNaN(v))continue;const wt=Math.exp(-k*k/(2*sg*sg));s+=v*wt;c+=wt}dst[i]=c?s/c:NaN}};
+      sm(prof,g,Math.max(0.6,T*0.08*2));sm(prof,bgv,T*2*2);
+      // 원본 해상도에서 눈금 간격 다시 재기 (작은 사진에서 잰 값은 반이나 두 배로 틀릴 수 있다)
+      {const z=[];for(let i=0;i<N;i++){const v=g[i]-bgv[i];z.push(isNaN(v)?0:v)}let a0=0;for(const q of z)a0+=q*q;
+        if(a0>0){const lo=Math.max(4,Math.floor(T*2*0.4)),hi=Math.min(Math.floor(N/4),Math.ceil(T*2*2.6)),ac=[];for(let L=0;L<=hi+1;L++){let sAc=0;for(let i=0;i+L<N;i++)sAc+=z[i]*z[i+L];ac.push(sAc/a0)}
+          const pk=[];for(let L=lo;L<=hi;L++)if(ac[L]>ac[L-1]&&ac[L]>=ac[L+1]&&ac[L]>0.15)pk.push({L,s:ac[L]});
+          if(pk.length){const mx=pk.reduce((m,q)=>q.s>m.s?q:m,pk[0]);const at=L=>{let b=-1;for(let k=Math.round(L)-2;k<=Math.round(L)+2;k++)if(k>0&&k<ac.length)b=Math.max(b,ac[k]);return b};
+            for(const q of pk){if(q.s<0.6*mx.s)continue;if(2*q.L<=hi&&at(2*q.L)<0.5*q.s)continue;
+              let y0=ac[q.L-1],y1=ac[q.L],y2=ac[q.L+1],dn=y0-2*y1+y2,off=dn?0.5*(y0-y2)/dn:0;T=(q.L+off)/2;break}}}}
+      const mins=[];const rr=Math.max(2,Math.round(T*0.35*2));
+      for(let i=rr;i<N-rr;i++){const t=tmin+i*0.5;if(excl&&excl(t))continue;if(!(g[i]<bgv[i]-2))continue;let ok=true;for(let k=i-rr;k<=i+rr;k++)if(g[k]<g[i]){ok=false;break}if(ok)mins.push({t,dep:bgv[i]-g[i]})}
+      if(mins.length<5)continue;
+      // 정수 번호 붙이기 (만나는 곳에서 가장 가까운 눈금 = 0)
+      let r0=0;for(let i=1;i<mins.length;i++)if(Math.abs(mins[i].t)<Math.abs(mins[r0].t))r0=i;
+      const ns=new Array(mins.length);ns[r0]=0;for(let i=r0+1;i<mins.length;i++)ns[i]=ns[i-1]+Math.max(1,Math.round((mins[i].t-mins[i-1].t)/T));for(let i=r0-1;i>=0;i--)ns[i]=ns[i+1]-Math.max(1,Math.round((mins[i+1].t-mins[i].t)/T));
+      let use=mins.map((m,i)=>({t:m.t,n:ns[i]}));
+      const fit=(arr,proj)=>{const A=[],B=[];for(const q of arr){A.push(proj?[q.n,1,-q.n*q.t]:[q.n,1]);B.push(q.t)}const k=A[0].length,M=[...Array(k)].map(()=>new Array(k).fill(0)),v=new Array(k).fill(0);
+        for(let i=0;i<A.length;i++)for(let a=0;a<k;a++){v[a]+=A[i][a]*B[i];for(let b=0;b<k;b++)M[a][b]+=A[i][a]*A[i][b]}const sol=solveLin(M,v);if(!sol)return null;const [a,b,c]=proj?sol:[sol[0],sol[1],0];
+        let e=0;for(const q of arr){const r=(a*q.n+b)/(c*q.n+1)-q.t;e+=r*r}return {a,b,c,rms:Math.sqrt(e/arr.length)}};
+      // 양 끝 근처(눈금자 끝, 글자)는 빼고, 먼저 직선(등간격)으로 맞춰 벗어난 눈금을 버린 뒤, 원근(사영) 맞춤을 시험한다
+      use=use.filter(q=>q.t>tmin+0.8*T&&q.t<tmax-0.8*T);if(use.length<5)continue;
+      const PJ=use.length>=12;let F=fit(use,PJ);if(!F)continue;if(opt.debug)console.log('side',side,'T',T.toFixed(2),use.map(q=>q.n+':'+q.t.toFixed(1)).join(' '));
+      const res=q=>(F.a*q.n+F.b)/(F.c*q.n+1)-q.t;
+      for(let it=0;it<3;it++){const thr=it===0?0.3*T:(it===1?0.15*T:Math.max(0.08*T,3*F.rms));const keep=use.filter(q=>Math.abs(res(q))<thr);if(keep.length<5)break;use=keep;F=fit(use,PJ&&use.length>=12)||F}
+      if(F.c!==0){const Fa=fit(use,false);if(Fa&&!(F.rms<0.6*Fa.rms))F=Fa}
+      const sc=use.length*Math.max(0,1-F.rms/(0.3*T));scs.push(sc);if(!best||sc>best.sc)best={...F,n:use.length,sc,side}}
+    // 눈금은 기준선의 한쪽에만 있어야 한다 (모눈종이처럼 양쪽에 다 있으면 T자 눈금이 아님)
+    if(best){best.other=scs.length>1?Math.min(...scs):0;if(scs.length>1&&best.other>0.45*best.sc)return null}
+    return best};
+  const span=(L,s0)=>({lo:(L.t0-s0.t)*f,hi:(L.t1-s0.t)*f});
+  const sx=span(X,sa),sy=span(Y,sb);const sgX=((X.u.x*dX.x+X.u.y*dX.y)>0?1:-1),sgY=((Y.u.x*dY.x+Y.u.y*dY.y)>0?1:-1);
+  const lim=(s,sg)=>sg>0?[s.lo,s.hi]:[-s.hi,-s.lo];const [x0,x1]=lim(sx,sgX),[y0,y1]=lim(sy,sgY);
+  const T0=0.5*(rX.T+rY.T);if(opt.debug)console.log('ranges',x0,x1,y0,y1,'O',O,'dX',dX,'dY',dY);
+  const FX=axisFit(dX,rX.T,x0-2*T0,x1+2*T0,null),FY=axisFit(dY,rY.T,Math.max(y0,0)-2*T0,y1+2*T0,t=>t<3.3*rY.T);
+  if(opt.debug)console.log('FX',FX,'FY',FY);
+  if(!FX||!FY||FX.n<12||FY.n<5)return null;
+  const map=F=>{const nj=-F.b/F.a,del=F.c*nj+1;return {p:F.a/del,q:F.c/del}};const mX=map(FX),mY=map(FY);
+  if(!(mX.p>0&&mY.p>0))return null;const ratio=mX.p/mY.p;if(ratio<0.5||ratio>2)return null;
+  const H=[[dX.x*mX.p+O.x*mX.q,dY.x*mY.p+O.x*mY.q,O.x],[dX.y*mX.p+O.y*mX.q,dY.y*mY.p+O.y*mY.q,O.y],[mX.q,mY.q,1]];
+  return {H,O,dX,dY,nX:FX.n,nY:FY.n,rmsX:FX.rms,rmsY:FY.rms,pxmm:Math.sqrt(mX.p*mY.p),score:bp.sc,q:FX.n+FY.n-5*(FX.rms/rX.T+FY.rms/rY.T)*(FX.n+FY.n)}}}
+function teeRegion(H,maxDim){const [X0,Y0,X1,Y1]=TEE.region;let s=0;for(const [x,y] of [[-30,-24],[30,-24],[30,0],[-30,0],[0,-12]])s=Math.max(s,skew(H,x,y).s);s=Math.min(s,maxDim/(X1-X0));return {X0,Y0,X1,Y1,s}}
+
 
 </script>
 <script>
 {
 const $=id=>document.getElementById(id),dpr=()=>window.devicePixelRatio||1;
 const S={orig:null,plane:null,rect:null,quad:null,quadEdit:false,img:null,M:null,line:null,pk:[],P:0,alt:0,scale:null,view:{k:1,tx:0,ty:0},step:1,sel:-1,add:false,
-  inp:{L:40,d:0.2,lam:650,solve:'lam',bar50:50,exp:'double',a:0.1,target:'bright',nsel:0},unc:{uL:0.3,uD:null,uLam:null,uPx:2},recs:[]};
-try{const s=JSON.parse(localStorage.getItem('dsm1')||'null');if(s){Object.assign(S.inp,s.inp||{},{exp:'double'});Object.assign(S.unc,s.unc||{});S.recs=s.recs||[]}}catch(e){}
+  inp:{L:40,d:0.2,lam:650,solve:'lam',bar50:50,exp:'double',a:0.1,D:0.2,g:0.169,target:'bright',nsel:0},unc:{uL:0.3,uD:null,uLam:null,uPx:2},recs:[]};
+try{const s=JSON.parse(localStorage.getItem('dsm1')||'null');if(s){Object.assign(S.inp,s.inp||{});Object.assign(S.unc,s.unc||{});S.recs=s.recs||[]}}catch(e){}
 let SAVE_OK=true;
 const save=()=>{let ok=true;try{localStorage.setItem('dsm1',JSON.stringify({inp:S.inp,unc:S.unc,recs:S.recs}));const b=localStorage.getItem('dsm1');if(!b)ok=false}catch(e){ok=false}SAVE_OK=ok;showSaveWarn();return ok};
 function showSaveWarn(){const el=document.getElementById('saveWarn');if(!el)return;el.hidden=SAVE_OK;if(!SAVE_OK)document.getElementById('saveWarnT').textContent='이 기기에 저장하지 못했어요(저장 공간이 꽉 찼거나 비공개 창일 수 있어요). 측정 기록은 지금 화면에만 있고 창을 닫으면 사라져요. 5단계에서 엑셀이나 프로젝트 파일로 내보내 두세요.'}
 const isNum=v=>typeof v==='number'&&Number.isFinite(v);
-const GAP=()=>S.inp.exp==='single'?S.inp.a:S.inp.d;
-const GAPN=()=>S.inp.exp==='single'?'슬릿 폭 a':'슬릿 간격 d';
-const SYM=()=>S.inp.exp==='single'?'a':'d';
+const EXPS={double:{n:'이중슬릿',gn:'슬릿 간격 d',sy:'d',k:'d'},single:{n:'단일슬릿',gn:'슬릿 폭 a',sy:'a',k:'a'},circle:{n:'원형 구멍',gn:'구멍 지름 D',sy:'D',k:'D'},grating:{n:'다중슬릿(회절격자)',gn:'격자 간격 d',sy:'d',k:'g'}};
+const EXP=()=>EXPS[S.inp.exp]?S.inp.exp:'double';
+const SGx=e=>e==='single'||e==='circle',SG=()=>SGx(EXP()),CIR=()=>EXP()==='circle';
+// circular hole: dark rings at r_m = c_m·λL/D (c = zeros of J1 / π); fits use x = c_m/c_1, so the slope is r1 itself
+const FK=e=>e==='circle'?1.2197:1;
+const CZ=[0,1.2197,2.2331,3.2383,4.2411,5.2428,6.2439,7.2448,8.2454];
+const czOf=m=>CZ[m]||(m+0.2454);
+const XN=n=>CIR()&&Number.isFinite(n)&&n!==0?Math.sign(n)*czOf(Math.abs(Math.round(n)))/1.2197:n;
+const NX=x=>{if(!CIR())return Math.round(x);const sg=x<0?-1:1,a=Math.abs(x)*1.2197;let b=1;for(let m=2;m<40;m++){if(Math.abs(czOf(m)-a)<Math.abs(czOf(b)-a))b=m;else if(czOf(m)>a)break}return sg*b};
+const gapOf=r=>{const e=r.exp||'double';return isNum(r.gap)?r.gap:SGx(e)?r.a:r.d};
+const expName=e=>(EXPS[e]||EXPS.double).n;
+const GAP=()=>S.inp[EXPS[EXP()].k];
+const GAPN=()=>EXPS[EXP()].gn;
+const SYM=()=>EXPS[EXP()].sy;
 function inpErr(){const e=[],{L,lam,solve:s}=S.inp,chk=(v,name,key)=>{if(v==null||Number.isNaN(v)){if(s!==key)e.push(`${name} 값을 넣어 주세요.`);return}if(!isNum(v)||v<=0)e.push(`${name}에는 0보다 큰 수를 넣어 주세요.`)};
   chk(L,'거리 L','L');chk(GAP(),GAPN(),'d');chk(lam,'파장 λ','lam');return e}
 const f2=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'–';
@@ -859,7 +1126,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- steps ---------- */
 const hints={1:'두 손가락으로 확대·이동할 수 있어요.',2:'청록 막대 양 끝을 끌어 자 눈금에 맞추세요. 끄는 동안 확대경이 나와요.',3:'빨간 선 양 끝이나 가운데를 끌어 옮기면 무늬를 다시 찾아요. 노란 막대는 눌러서 고르거나 끌어 옮겨요.'};
 function go(n){S.step=n;loupe=null;act=null;P.clear();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s==n));
-  for(let i=1;i<=5;i++)$('s'+i).hidden=i!=n;if(S.img&&(n===2||n===3))zoomTo(n);$('vbox').hidden=n>3;$('vhint').textContent=hints[n]||'';refresh();if(n<=3)requestAnimationFrame(drawView)}
+  for(let i=1;i<=6;i++)$('s'+i).hidden=i!=n;if(S.img&&(n===2||n===3))zoomTo(n);$('vbox').hidden=n>3;$('vhint').textContent=hints[n]||'';refresh();if(n<=3)requestAnimationFrame(drawView)}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.s)));
 
 /* ---------- image ---------- */
@@ -875,7 +1142,7 @@ function useCanvas(c,noRot){const x=c.getContext('2d',{willReadFrequently:true})
   {const id=x.getImageData(0,0,c.width,c.height);S.lv=autoLevel(id.data);dispCache={key:''}}
   S.orig={c,data:x.getImageData(0,0,c.width,c.height).data};S.imgId=Date.now();S.origURL=null;S.plane=null;S.rect=null;S.quad=null;S.quadEdit=false;S.scale=null;$('quadBox').hidden=true;
   $('empty').style.display='none';S.img=c;fitView();$('busy').style.display='flex';
-  setTimeout(()=>{S.card=null;const cd=findCard(S.orig.data,S.orig.c.width,S.orig.c.height);if(cd&&applyCard(cd)){S.planeNote='card';$('busy').style.display='none';S.photoMsg=photoCheck();delete cv.dataset.w;fitView();refresh();drawView();go(3);return}
+  setTimeout(()=>{S.card=null;const cd=findCard(S.orig.data,S.orig.c.width,S.orig.c.height)||teeCard();if(cd&&applyCard(cd)){S.planeNote='card';$('busy').style.display='none';S.photoMsg=photoCheck();delete cv.dataset.w;fitView();refresh();drawView();go(3);return}
   if(!noRot&&fringeVertical()){S.rotNote='무늬가 세로로 찍혀 있어서 사진을 90° 돌려 가로로 맞췄어요.';useCanvas(rot90(S.orig.c,false),true);return}
   let ok=findPlane()&&applyRect(S.plane.H,S.plane.box);let note=ok?'':'fail';if(ok&&S.rect.tick&&Math.abs(S.rect.tick-1)>0.08){ok=false;note='tick'}if(ok&&!fit()){ok=false;note='nofr'}if(!ok)useOriginal(true);S.planeNote=note;$('busy').style.display='none';S.photoMsg=photoCheck();delete cv.dataset.w;fitView();refresh();drawView();go(S.scale&&S.scale.ok?3:2)},30)}
 function photoCheck(){const o=[];if(!S.orig)return '';if(S.rotNote)o.push(['good',S.rotNote]);const {c,data}=S.orig,w=c.width,h=c.height,M=maps(data,w,h),L=autoLine(M);
@@ -883,13 +1150,13 @@ function photoCheck(){const o=[];if(!S.orig)return '';if(S.rotNote)o.push(['good
   if(L&&M.col==='green'){const lm=+S.inp.lam;o.push([lm>600&&lm<700&&S.inp.solve!=='lam'?'bad':'good',lm>600&&lm<700&&S.inp.solve!=='lam'?'초록 레이저 무늬로 보여요. 파장 칸이 '+lm+' nm(빨간 레이저 값)로 되어 있어요. 쓰는 초록 레이저에 적힌 파장을 넣으세요.':'초록 레이저 무늬로 알아봤어요. 파장 칸에는 쓰는 레이저에 적힌 파장을 넣으세요.'])}
   else if(S.line&&S.pk.length){const I=S.img,d=I.getContext('2d',{willReadFrequently:true}).getImageData(0,0,I.width,I.height).data,w=I.width,h=I.height,Ln=S.line,{ux,uy}=lineU();
     const Rr=t=>{let s=0,c=0;for(let q=-Ln.hw*0.5;q<=Ln.hw*0.5;q+=1){const x=Math.round(Ln.x1+ux*t-uy*q),y=Math.round(Ln.y1+uy*t+ux*q);if(x<0||y<0||x>=w||y>=h)continue;s+=d[(y*w+x)*4+(M.col==='green'?1:0)];c++}return c?s/c:0};
-    const c3=S.inp.exp==='single'||S.inp.target==='dark'?[]:S.pk.filter(p=>p.n>=-1&&p.n<=1).sort((a,b)=>a.t-b.t);
+    const c3=SG()||S.inp.target==='dark'?[]:S.pk.filter(p=>p.n>=-1&&p.n<=1).sort((a,b)=>a.t-b.t);
     if(c3.length>=2){let pk=0,mn=0,m=0,sat=0,ns=0;c3.forEach(p=>pk+=Rr(p.t));pk/=c3.length;for(let i=1;i<c3.length;i++){let lo=1e9;for(let t=c3[i-1].t;t<=c3[i].t;t+=0.5)lo=Math.min(lo,Rr(t));mn+=lo;m++}mn/=m;
       for(let t=c3[0].t;t<=c3[c3.length-1].t;t+=1){ns++;if(Rr(t)>=245)sat++}const V=(pk-mn)/(pk+mn||1);S.vis=V;
       if(V<0.2)o.push(['warn',`가운데 무늬가 너무 밝아 서로 잘 나뉘지 않아요. 카메라 밝기를 낮춰 가운데 무늬 3개가 또렷이 나뉘게 다시 찍으면 더 정확해요.`]);
       else if(sat/ns>0.4)o.push(['warn',`가운데 무늬가 밝기의 최댓값에 닿아 하얗게 포화됐어요(무늬 중심이 흔들릴 수 있음). 카메라 밝기를 조금 낮춰 다시 찍으면 더 정확해요.`]);
       else if(pk<40)o.push(['warn','무늬가 아주 어두워요. 카메라 밝기를 조금 올려 찍어 보세요.'])}}
-  if(S.card){const sk=skew(S.card.H,35,17);if(sk.aniso>0.12||sk.shear>0.12||sk.grad>0.12)o.push(['warn','사진이 비스듬히 찍혔어요. 카드 표식으로 펴서 보정했지만, 정면에서 찍으면 더 정확해요.']);
+  if(S.card){const sk=S.card.tee?skew(S.card.H,0,-12):skew(S.card.H,35,17);if(sk.aniso>0.12||sk.shear>0.12||sk.grad>0.12)o.push(['warn','사진이 비스듬히 찍혔어요. 카드 표식으로 펴서 보정했지만, 정면에서 찍으면 더 정확해요.']);
     if(S.card.over)o.push(['warn','무늬가 회색 창 밖으로 넘쳐요. 슬릿과 스크린 사이 거리 L을 줄이면 무늬 전체를 잴 수 있어요.'])}
   if(S.plane){const sk=skew(S.plane.H,(S.plane.box[0]+S.plane.box[2])/2,(S.plane.box[1]+S.plane.box[3])/2);if(sk.aniso>0.12||sk.shear>0.12||sk.grad>0.12)o.push(['warn','사진이 비스듬히 찍혔어요. 모눈으로 펴서 보정했지만, 정면에서 찍으면 더 정확해요.'])}
   return o.map(([c,t])=>`<div class="msg ${c}">${t}</div>`).join('')}
@@ -897,17 +1164,18 @@ function focusOrig(){const {c,data}=S.orig,M=maps(data,c.width,c.height),L=autoL
 function findPlane(){const {c,data}=S.orig,cell=+$('cell').value,r=autoPlane(data,c.width,c.height,cell);window.__dbg=r&&{n:r.n,nx:r.nx,ny:r.ny,rms:r.rms,w:c.width,h:c.height};
   if(r&&r.n>=12&&r.nx>=3&&r.ny>=3&&r.rms<Math.max(3,0.08*r.cellPx)){S.plane=r;return true}S.plane=null;return false}
 function setWork(c,rect){S.img=c;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;S.M=maps(d,c.width,c.height);S.line=autoLine(S.M,{axis:!!rect});
-  if(!S.line){const w=c.width,h=c.height;S.line={x1:w*0.25,y1:h/2,x2:w*0.75,y2:h/2,hw:15}}runPeaks()}
-function applyCard(cd){const {c,data}=S.orig,R=cardRegion(cd.H,2600);if(!(R.s>2&&R.s<400))return false;
+  if(!S.line){const w=c.width,h=c.height;S.line={x1:w*0.25,y1:h/2,x2:w*0.75,y2:h/2,hw:15}}circFix();runPeaks()}
+function applyCard(cd){const {c,data}=S.orig,R=cd.tee?teeRegion(cd.H,2600):cardRegion(cd.H,2600);if(!(R.s>2&&R.s<400))return false;
   const o=warp(data,c.width,c.height,cd.H,R.X0,R.Y0,R.X1,R.Y1,R.s),cc=document.createElement('canvas');cc.width=o.W;cc.height=o.H;cc.getContext('2d').putImageData(new ImageData(o.data,o.W,o.H),0,0);
-  S.plane=null;S.rect={H:cd.H,...R,card:true};S.card=cd;setWork(cc,true);{const n=o.W*o.H,Lu=new Float32Array(n),dd=o.data;for(let i=0;i<n;i++)Lu[i]=dd[i*4]+dd[i*4+1]+dd[i*4+2];S.M.Lum=Lu}
-  const P=(X,Y)=>({x:(X-R.X0)*R.s,y:(Y-R.Y0)*R.s}),[wx0,wy0,wx1,wy1]=CARD.win,a=P(wx0,wy0),b=P(wx1,wy1),L=S.line;
+  S.plane=null;S.rect={H:cd.H,...R,card:true,tee:!!cd.tee};S.card=cd;setWork(cc,true);{const n=o.W*o.H,Lu=new Float32Array(n),dd=o.data;for(let i=0;i<n;i++)Lu[i]=dd[i*4]+dd[i*4+1]+dd[i*4+2];S.M.Lum=Lu}
+  const P=(X,Y)=>({x:(X-R.X0)*R.s,y:(Y-R.Y0)*R.s}),[wx0,wy0,wx1,wy1]=cd.tee?TEE.win:CARD.win,a=P(wx0,wy0),b=P(wx1,wy1),L=S.line;
   let inside=L&&Math.min(L.x1,L.x2)<b.x&&Math.max(L.x1,L.x2)>a.x&&(L.y1+L.y2)/2>a.y&&(L.y1+L.y2)/2<b.y;
   const yc=inside?(L.y1+L.y2)/2:(a.y+b.y)/2,hw=Math.min(inside?L.hw:6*R.s,(b.y-a.y)/2-2);
   const lx0=a.x+0.8*R.s,lx1=b.x-0.8*R.s,xm=inside?(L.x1+L.x2)/2:(lx0+lx1)/2,hl=inside?Math.max(Math.abs(L.x2-L.x1)/2*1.6,8*R.s):1e9;S.line={x1:Math.max(lx0,xm-hl),y1:yc,x2:Math.min(lx1,xm+hl),y2:yc,hw:Math.max(4,Math.min(hw,4*R.s))};runPeaks();
   // overflow: red near window edges
   const p=prof(S.M.R,S.M.w,S.M.h,S.line,S.line.hw,1),n=p.length,e=Math.round(4*R.s);let mx=0,ed=0;for(let i=0;i<n;i++)mx=Math.max(mx,p[i]);for(let i=0;i<e;i++)ed=Math.max(ed,p[i],p[n-1-i]);S.card.over=mx>0&&ed>0.25*mx;
-  const A=P(30,3.3),B=P(40,3.3),kk=cardK();S.scale={A,B,len:10*kk,auto:true,persp:0,rect:true,kind:'card',ok:true};$('refLen').value=+(10*kk).toFixed(2);return true}
+  const A=cd.tee?P(-5,-25.6):P(30,3.3),B=cd.tee?P(5,-25.6):P(40,3.3),kk=cardK();S.scale={A,B,len:10*kk,auto:true,persp:0,rect:true,kind:'card',ok:true};$('refLen').value=+(10*kk).toFixed(2);return true}
+function teeCard(){const t=findTee(S.orig.data,S.orig.c.width,S.orig.c.height);return t?{H:t.H,tee:true,hole:true,mirror:false,over:false,nX:t.nX,nY:t.nY}:null}
 function cardK(){const v=+S.inp.bar50;return v>30&&v<70?v/50:1}
 function applyRect(H,box,kind){const {c,data}=S.orig,R=rectRegion(H,c.width,c.height,box,2600,focusOrig());if(!(R.s>1&&R.s<400))return false;
   const o=warp(data,c.width,c.height,H,R.X0,R.Y0,R.X1,R.Y1,R.s),cc=document.createElement('canvas');cc.width=o.W;cc.height=o.H;cc.getContext('2d').putImageData(new ImageData(o.data,o.W,o.H),0,0);
@@ -931,13 +1199,13 @@ let PROF=null;
 function lumProf(p,s){const n=p.length,q=Math.max(5,Math.floor(n*0.2)),pc=a=>{const t=Array.from(a).sort((x,y)=>x-y);return t[Math.floor(t.length*0.1)]};const b0=pc(p.slice(0,q)),b1=pc(p.slice(n-q));return p.map((v,i)=>Math.max(0,v-(b0+(b1-b0)*(i-q/2)/Math.max(1,n-q))))}
 function profile(){const {w,h,R}=S.M;if(S.card&&S.M.Lum){PROF=lumProf(prof(S.M.Lum,w,h,S.line,S.line.hw,1),S.rect.s)}else if(S.M.col==='green'){PROF=lumProf(prof(S.M.P,w,h,S.line,S.line.hw,1),S.rect?S.rect.s:1)}else PROF=prof(R,w,h,S.line,S.line.hw,1);return PROF}
 function runPeaks(forceP){const p=profile();S.ambig=null;S.sel=-1;
-  if(S.inp.exp==='single'){const r=detectSingle(p);S.P=r?r.P:0;S.alt=0;S.env=0;S.pk=r?r.arr.map(a=>({t:a.x,n:a.n,v:a.v})):[];return}
+  if(SG()||S.inp.exp==='circle'){const r=CIR()?detectCircle(p):detectSingle(p);S.P=r?r.P:0;S.alt=0;S.env=0;S.pk=r?r.arr.map(a=>({t:a.x,n:a.n,v:a.v})):[];return}
   let arr;if(forceP){const t=tryP(p,forceP);S.P=t?t.P:forceP;arr=t?t.arr:[]}
   else{const r=detectPeaks(p);S.P=r.P;S.alt=r.alt;S.env=r.env||0;S.ambig=r.ambig||null;arr=assignOrders(r.peaks,r.P)||[]}
   if(S.inp.target==='dark')arr=darkBetween(p,arr);
   S.pk=arr.map(a=>({t:a.x,n:a.n,v:a.v}))}
-const DARK=()=>S.inp.exp==='single'||S.inp.target==='dark';
-function nselEff(){const n=+S.inp.nsel||0;if(!n)return 0;if(S.inp.exp==='single')return n===3?2:n===5?4:6;return S.inp.target==='dark'?n-1:n}
+const DARK=()=>SG()||S.inp.target==='dark';
+function nselEff(){const n=+S.inp.nsel||0;if(!n)return 0;if(SG())return n===3?2:n===5?4:6;return S.inp.target==='dark'?n-1:n}
 function usedPk(){const a=S.pk.filter(p=>Number.isFinite(p.n)),N=nselEff();if(!N||a.length<=N)return a;
   return a.slice().sort((x,y)=>Math.abs(x.n)-Math.abs(y.n)||x.n-y.n).slice(0,N)}
 const ordLab=n=>{if(!Number.isFinite(n))return '?';const v=Math.abs(n),t=Number.isInteger(v)?String(v):v.toFixed(1);return n>0?'+'+t:n<0?'−'+t:'0'};
@@ -953,7 +1221,7 @@ function runScale(silent){const r=findRuler();const unit=+$('tickUnit').value;
 function manualScale(){const w=S.img.width,h=S.img.height,v=S.view,cx=(viewW()/2-v.tx)/v.k,cy=(viewH()/2-v.ty)/v.k,L=Math.min(w,h)*0.2,{ux,uy}=S.line?lineU():{ux:1,uy:0};
   S.scale={A:{x:cx-ux*L,y:cy-uy*L},B:{x:cx+ux*L,y:cy+uy*L},len:+$('refLen').value||10,auto:false,persp:null,kind:'manual',ok:false}}
 function fit(){const a=usedPk();const ns=new Set(a.map(p=>p.n));if(ns.size<2)return null;
-  const f=linfit(a.map(p=>p.n),a.map(p=>p.t));f.n=a.length;f.k=Math.abs(f.k);return f}
+  const f=linfit(a.map(p=>XN(p.n)),a.map(p=>p.t));f.n=a.length;f.k=Math.abs(f.k);return f}
 const refPx=()=>S.scale?Math.hypot(S.scale.B.x-S.scale.A.x,S.scale.B.y-S.scale.A.y):0;
 const RECT_K=k=>k==='card'||k==='grid'||k==='quad';
 const pxmm=()=>{const sc=S.scale;if(!sc||!sc.ok)return 0;if(RECT_K(sc.kind)&&S.rect)return sc.kind==='card'?S.rect.s/cardK():S.rect.s;return sc.len>0?refPx()/sc.len:0};
@@ -997,7 +1265,7 @@ function drawView(){const W=viewW(),H=viewH();if(!W)return;cv.width=W*dpr();cv.h
     c.strokeStyle='rgba(255,59,78,.55)';c.lineWidth=1.5;c.setLineDash([6,5]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.setLineDash([]);
     const sp=Math.abs(linSlope())*v.k,lstep=sp>=24?1:Math.ceil(24/Math.max(sp,1));
     const IDS=ids();S.pk.forEach((p,i)=>{const q=toS(L.x1+ux*p.t,L.y1+uy*p.t),hl=Math.max(8,hw),use=IDS.has(p);c.strokeStyle=i===S.sel?'#fff':use?'#ffc857':'rgba(255,200,87,.35)';c.lineWidth=i===S.sel?3:2;
-      c.beginPath();if(i===S.sel){c.moveTo(q.x-nx*hl,q.y-ny*hl);c.lineTo(q.x+nx*hl,q.y+ny*hl)}else{const e=Math.max(7,hl*0.35);c.moveTo(q.x-nx*hl,q.y-ny*hl);c.lineTo(q.x-nx*(hl-e),q.y-ny*(hl-e));c.moveTo(q.x+nx*hl,q.y+ny*hl);c.lineTo(q.x+nx*(hl-e),q.y+ny*(hl-e))}c.stroke();const id=IDS.get(p);if(id&&(i===S.sel||Math.round(Math.abs(p.n-0.5*(DARK()&&S.inp.exp!=='single')))%lstep===0))label(c,q.x-nx*(hl+12),q.y-ny*(hl+12),id,i===S.sel?'#fff':'#ffc857')});
+      c.beginPath();if(i===S.sel){c.moveTo(q.x-nx*hl,q.y-ny*hl);c.lineTo(q.x+nx*hl,q.y+ny*hl)}else{const e=Math.max(7,hl*0.35);c.moveTo(q.x-nx*hl,q.y-ny*hl);c.lineTo(q.x-nx*(hl-e),q.y-ny*(hl-e));c.moveTo(q.x+nx*hl,q.y+ny*hl);c.lineTo(q.x+nx*(hl-e),q.y+ny*(hl-e))}c.stroke();const id=IDS.get(p);if(id&&(i===S.sel||Math.round(Math.abs(p.n-0.5*(DARK()&&!SG())))%lstep===0))label(c,q.x-nx*(hl+12),q.y-ny*(hl+12),id,i===S.sel?'#fff':'#ffc857')});
     const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     for(const q of [a,b]){c.beginPath();c.arc(q.x,q.y,11,0,7);c.strokeStyle='#ff3b4e';c.lineWidth=2.5;c.stroke()}
     c.beginPath();c.arc(m.x+nx*(hw+20),m.y+ny*(hw+20),9,0,7);c.fillStyle='rgba(255,59,78,.85)';c.fill();c.fillStyle='#fff';c.font='12px sans-serif';c.textAlign='center';c.fillText('✥',m.x+nx*(hw+20),m.y+ny*(hw+20)+4)}
@@ -1051,7 +1319,7 @@ $('refLen').addEventListener('input',()=>{if(S.scale){const v=+$('refLen').value
 function msg(id,t,cls){$(id).innerHTML=t?`<div class="msg ${cls||''}">${t}</div>`:''}
 
 $('autoPlane').addEventListener('click',()=>{if(!S.orig)return;S.quadEdit=false;$('quadBox').hidden=true;$('busy').style.display='flex';
-  setTimeout(()=>{const cd=findCard(S.orig.data,S.orig.c.width,S.orig.c.height);if(cd&&applyCard(cd))S.planeNote='card';else if(findPlane()&&applyRect(S.plane.H,S.plane.box)){S.planeNote='';S.card=null}else{useOriginal(true);S.planeNote='fail';S.card=null}S.photoMsg=photoCheck();$('busy').style.display='none';zoomTo(2);refresh();drawView()},30)});
+  setTimeout(()=>{const cd=findCard(S.orig.data,S.orig.c.width,S.orig.c.height)||teeCard();if(cd&&applyCard(cd))S.planeNote='card';else if(findPlane()&&applyRect(S.plane.H,S.plane.box)){S.planeNote='';S.card=null}else{useOriginal(true);S.planeNote='fail';S.card=null}S.photoMsg=photoCheck();$('busy').style.display='none';zoomTo(2);refresh();drawView()},30)});
 $('bar50').value=S.inp.bar50||50;$('bar50').addEventListener('input',e=>{S.inp.bar50=parseFloat(e.target.value);save();if(S.card&&S.scale&&S.scale.rect){S.scale.len=10*cardK();$('refLen').value=+S.scale.len.toFixed(2)}refresh();drawView()});
 $('cell').addEventListener('change',()=>{if(S.rect&&S.plane)$('autoPlane').click()});
 $('rotBtn').addEventListener('click',()=>{if(!S.orig)return;S.quadEdit=false;$('quadBox').hidden=true;S.rotNote='사진을 90° 돌렸어요.';useCanvas(rot90(S.orig.c,true),true)});
@@ -1082,7 +1350,7 @@ function drawProf(cnv,W0,H0,sc){const C=cnv||pc,W=W0||pc.clientWidth,H=H0||pc.cl
   const psp=Math.abs(linSlope())*(W-16)/Math.max(1,PROF.length-1),pst=psp>=20?1:Math.ceil(20/Math.max(psp,1));
   const IDS=ids();S.pk.forEach((p,i)=>{const x=profX(p.t),sel=i===S.sel,use=IDS.has(p);c.strokeStyle=sel?'#fff':use?'#ffc857':'rgba(255,200,87,.35)';c.lineWidth=sel?3:2;c.beginPath();c.moveTo(x,10);c.lineTo(x,H-30);c.stroke();
     c.font='600 12px "Noto Sans KR",sans-serif';c.textAlign='center';c.fillStyle=sel?'#fff':use?'#ffc857':'rgba(255,200,87,.5)';const id=IDS.get(p);
-    if(id){if(sel||Math.round(Math.abs(p.n-0.5*(DARK()&&S.inp.exp!=='single')))%pst===0)c.fillText(id,x,H-6)}else if(sel||!Number.isFinite(p.n))c.fillText(Number.isFinite(p.n)?String(p.n):'?',x,H-6)})}
+    if(id){if(sel||Math.round(Math.abs(p.n-0.5*(DARK()&&!SG())))%pst===0)c.fillText(id,x,H-6)}else if(sel||!Number.isFinite(p.n))c.fillText(Number.isFinite(p.n)?String(p.n):'?',x,H-6)})}
 const pev=e=>{const r=pc.getBoundingClientRect();return e.clientX-r.left};
 pc.addEventListener('pointerdown',e=>{if(!PROF)return;pc.setPointerCapture(e.pointerId);const x=pev(e);
   if(S.add){addAt(profT(x));return}
@@ -1091,20 +1359,20 @@ pc.addEventListener('pointermove',e=>{if(!pAct)return;S.pk[pAct.i].t=Math.max(0,
 const pup=()=>{pAct=null};pc.addEventListener('pointerup',pup);pc.addEventListener('pointercancel',pup);
 function snapT(t,win){const sm=gauss(PROF,1.5),r=Math.max(2,Math.round(win));let bi=Math.max(0,Math.min(sm.length-1,Math.round(t)));
   const dk=DARK();for(let j=Math.max(0,Math.round(t)-r);j<=Math.min(sm.length-1,Math.round(t)+r);j++)if(dk?sm[j]<sm[bi]:sm[j]>sm[bi])bi=j;return {t:bi,v:sm[bi]}}
-function lfit(){const a=S.pk.filter(p=>Number.isFinite(p.n));return new Set(a.map(p=>p.n)).size>=2?linfit(a.map(p=>p.n),a.map(p=>p.t)):null}
+function lfit(){const a=S.pk.filter(p=>Number.isFinite(p.n));return new Set(a.map(p=>p.n)).size>=2?linfit(a.map(p=>XN(p.n)),a.map(p=>p.t)):null}
 function addAt(t){if(!PROF)return;const q=snapT(t,(Math.abs(linSlope())||20)*0.25),f=lfit();let n;
-  if(f){const x=(q.t-f.b)/f.k;n=S.inp.exp!=='single'&&S.inp.target==='dark'?Math.round(x-0.5)+0.5:Math.round(x);if(S.inp.exp==='single'&&n===0)n=x<0?-1:1}else if(S.pk.length){const nr=S.pk.reduce((a,p)=>Math.abs(p.t-q.t)<Math.abs(a.t-q.t)?p:a);n=nr.n+Math.round((q.t-nr.t)/(S.P||20))}else n=0;
+  if(f){const x=(q.t-f.b)/f.k;n=!SG()&&S.inp.target==='dark'?Math.round(x-0.5)+0.5:NX(x);if(SG()&&n===0)n=x<0?-1:1}else if(S.pk.length){const nr=S.pk.reduce((a,p)=>Math.abs(p.t-q.t)<Math.abs(a.t-q.t)?p:a);n=nr.n+Math.round((q.t-nr.t)/(S.P||20))}else n=0;
   if(S.pk.some(p=>Math.abs(p.t-q.t)<2)){S.frNote='그 자리에는 이미 막대가 있어요. 막대 사이 빈 곳을 눌러 보세요.';refresh();return}S.pk.push({t:q.t,n,v:q.v});S.pk.sort((a,b)=>a.t-b.t);S.sel=S.pk.findIndex(p=>p.t===q.t);refresh();drawView()}
 function addEnd(side){if(!PROF)return;const a=S.pk.filter(p=>Number.isFinite(p.n));
   if(!a.length){const q=snapT(PROF.length/2,PROF.length/2);S.pk=[{t:q.t,n:0,v:q.v}];S.sel=0;refresh();drawView();return}
-  const f=lfit(),k=f?f.k:(S.P||20),b=f?f.b:a[0].t-a[0].n*k,ns=a.map(p=>p.n);let n=side>0?Math.max(...ns)+1:Math.min(...ns)-1;if(S.inp.exp==='single'&&n===0)n=side>0?1:-1;const t=b+k*n;
+  const f=lfit(),k=f?f.k:(S.P||20),b=f?f.b:a[0].t-XN(a[0].n)*k,ns=a.map(p=>p.n);let n=side>0?Math.max(...ns)+1:Math.min(...ns)-1;if(SG()&&n===0)n=side>0?1:-1;const t=b+k*XN(n);
   if(t<0||t>PROF.length-1){S.frNote='측정선 끝에 닿았어요. 빨간 선을 더 길게 늘리면 막대를 더할 수 있어요.';return}
   const q=snapT(t,Math.abs(k)*0.3);S.pk.push({t:q.t,n,v:q.v});S.pk.sort((x,y)=>x.t-y.t);S.sel=S.pk.findIndex(p=>p.t===q.t&&p.n===n)}
 function delEnd(side){const a=S.pk.filter(p=>Number.isFinite(p.n));if(!a.length)return;const ns=a.map(p=>p.n),n=side>0?Math.max(...ns):Math.min(...ns);
   const i=S.pk.findIndex(p=>p.n===n);if(i>=0)S.pk.splice(i,1);S.sel=-1}
 const endDo=fn=>()=>{fn();refresh();drawView()};
-function linSlope(){const a=S.pk.filter(p=>Number.isFinite(p.n));return a.length>=2?linfit(a.map(p=>p.n),a.map(p=>p.t)).k:(S.P||20)}
-$('autoFr').addEventListener('click',()=>{if(!S.M)return;S.line=autoLine(S.M,{axis:!!S.rect})||S.line;runPeaks();refresh();drawView()});
+function linSlope(){const a=S.pk.filter(p=>Number.isFinite(p.n));return a.length>=2?linfit(a.map(p=>XN(p.n)),a.map(p=>p.t)).k:(S.P||20)}
+$('autoFr').addEventListener('click',()=>{if(!S.M)return;S.line=autoLine(S.M,{axis:!!S.rect})||S.line;circFix();runPeaks();refresh();drawView()});
 $('half').addEventListener('click',()=>{if(!S.M)return;runPeaks((fit()?fit().k:S.P)/2);refresh();drawView()});
 $('dbl').addEventListener('click',()=>{if(!S.M)return;runPeaks((fit()?fit().k:S.P)*2);refresh();drawView()});
 $('hw').addEventListener('input',e=>{if(!S.line)return;S.line.hw=+e.target.value;profile();refresh();drawView()});
@@ -1116,7 +1384,7 @@ $('bothPlus').addEventListener('click',endDo(()=>{addEnd(-1);addEnd(1)}));$('bot
 $('clearPk').addEventListener('click',()=>{if(!S.pk.length)return;if($('clearPk').dataset.c){S.pk=[];S.sel=-1;delete $('clearPk').dataset.c;$('clearPk').textContent='모두 지우기';refresh();drawView()}else{$('clearPk').dataset.c=1;$('clearPk').textContent='한 번 더 누르면 지워져요';setTimeout(()=>{delete $('clearPk').dataset.c;$('clearPk').textContent='모두 지우기'},2500)}});
 $('renum').addEventListener('click',()=>{if(!S.pk.length)return;
   if(DARK()){const k=Math.abs(linSlope())||S.P||20,sm=gauss(PROF,Math.max(2,k/2)),ts=S.pk.map(p=>p.t);let c=Math.round(Math.min(...ts));for(let i=Math.round(Math.min(...ts));i<=Math.round(Math.max(...ts));i++)if(sm[i]>sm[c])c=i;
-    S.pk.forEach(p=>{const x=(p.t-c)/k;p.n=S.inp.exp==='single'?(Math.round(x)||(x<0?-1:1)):Math.round(x-0.5)+0.5})}
+    S.pk.forEach(p=>{const x=(p.t-c)/k;p.n=SG()?(NX(x)||(x<0?-1:1)):Math.round(x-0.5)+0.5})}
   else{const arr=assignOrders(S.pk.map(p=>({x:p.t,v:p.v||1})),linSlope())||[];S.pk=arr.map(a=>({t:a.x,n:a.n,v:a.v}))}S.sel=-1;refresh();drawView()});
 const selDo=fn=>()=>{if(S.sel<0)return;fn(S.pk[S.sel]);refresh();drawView()};
 $('nDn').addEventListener('click',selDo(p=>p.n--));$('nUp').addEventListener('click',selDo(p=>p.n++));
@@ -1126,45 +1394,49 @@ $('del').addEventListener('click',()=>{if(S.sel<0)return;S.pk.splice(S.sel,1);S.
 /* ---------- step 4 ---------- */
 const NAMES={lam:'파장 λ',d:'슬릿 간격 d',L:'거리 L'},UNITS={lam:'nm',d:'mm',L:'cm'};
 function solve(){const dy=dyMM(),{L,lam,solve:s}=S.inp,d=GAP();let v=NaN,cmp=NaN;if(inpErr().length)return {v:NaN,cmp:NaN,dev:NaN,dy,bad:true};
-  if(s==='lam'){v=dy*d/(L*10)*1e6;cmp=lam}else if(s==='d'){v=lam*1e-6*L*10/dy;cmp=d}else{v=dy*d/(lam*1e-6)/10;cmp=L}
+  const F=FK(EXP());if(s==='lam'){v=dy*d/(F*L*10)*1e6;cmp=lam}else if(s==='d'){v=F*lam*1e-6*L*10/dy;cmp=d}else{v=dy*d/(F*lam*1e-6)/10;cmp=L}
   return {v,cmp:cmp>0?cmp:NaN,dev:cmp>0?(v-cmp)/cmp:NaN,dy}}
-function syncInputs(){const sg=S.inp.exp==='single',vv=v=>isNum(v)?v:'';$('inL').value=vv(S.inp.L);$('inD').value=vv(GAP());$('inLam').value=vv(S.inp.lam);
+function syncInputs(){const sg=SG(),vv=v=>isNum(v)?v:'';$('inL').value=vv(S.inp.L);$('inD').value=vv(GAP());$('inLam').value=vv(S.inp.lam);
   document.querySelectorAll('.expSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.inp.exp));
   document.querySelectorAll('#tgtSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.inp.target));$('tgtRow').hidden=sg;
   const NL=sg?{3:'±1 (2개)',5:'±1~2 (4개)',7:'±1~3 (6개)',0:'모두'}:S.inp.target==='dark'?{3:'가운데 2개',5:'가운데 4개',7:'가운데 6개',0:'모두'}:{3:'가운데 3개',5:'가운데 5개',7:'가운데 7개',0:'모두'};
   document.querySelectorAll('#nselSeg button').forEach(b=>{b.classList.toggle('on',+b.dataset.v===(+S.inp.nsel||0));b.textContent=NL[b.dataset.v]});
   $('half').hidden=$('dbl').hidden=sg;$('solveD').textContent=GAPN();NAMES.d=GAPN();
-  $('s4intro').textContent=sg?'어두운 무늬(극소) 간격 Δy = λL / a 에서 세 값 중 두 개를 넣으면 나머지 하나를 구해요.':'Δy = λL / d 에서 세 값 중 두 개를 넣으면 나머지 하나를 구해요.';
-  $('dyLab').textContent=sg?'극소 간격 Δy':'무늬 간격 Δy';$('dy4Lab').textContent=sg?'측정한 극소 간격 Δy':'측정한 무늬 간격 Δy';
+  const E=EXP(),T=MODE_T[E];$('s4intro').textContent=T.intro;$('dyLab').textContent=T.dy;$('dy4Lab').textContent='측정한 '+T.dy;
+  document.querySelectorAll('[data-for]').forEach(el=>el.hidden=!el.dataset.for.split(' ').includes(E));modeUI();$('whyAltT').textContent={single:'a · sinθ = mλ 는 어디서 나올까요?',circle:'r₁ = 1.22 λL / D 는 어디서 나올까요?',grating:'회절격자의 식은 어디서 나올까요?'}[E]||'';
   $('labUD').textContent=(S.inp.solve==='d'?'비교값 ':'')+SYM()+'의 불확도 (mm)';$('labULam').textContent=(S.inp.solve==='lam'?'비교값 ':'')+'λ의 불확도 (nm)';$('labUL').textContent=(S.inp.solve==='L'?'비교값 ':'')+'L의 불확도 (cm)';
   $('uNote').textContent=`구하는 값(${NAMES[S.inp.solve]}) 칸에는 비교할 표시값의 불확도를 넣어요. 모르는 칸은 비워 두세요. 비교값의 불확도가 비어 있으면 '일치한다/어긋난다'를 판정하지 않아요.`;
   document.querySelectorAll('#solve button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.inp.solve));
   const s=S.inp.solve;$('labL').textContent=(s==='L'?'비교할 값: ':'')+'슬릿→스크린 거리 L (cm)';$('labD').textContent=(s==='d'?'비교할 값(표시값): ':'')+GAPN()+' (mm)';
   $('labLam').textContent=(s==='lam'?'비교할 값(표시값): ':'')+'파장 λ (nm)';
   for(const k of ['uL','uD','uLam','uPx'])$(k).value=vv(S.unc[k])}
-document.querySelectorAll('.expSeg button').forEach(b=>b.addEventListener('click',()=>{if(S.inp.exp===b.dataset.v)return;S.inp.exp=b.dataset.v;if(S.inp.exp==='single'&&!+S.inp.nsel)S.inp.nsel=5;save();syncInputs();if(S.M)runPeaks();refresh();drawView()}));
+function setExp(v){if(!EXPS[v]||S.inp.exp===v)return;S.inp.exp=v;if(SG()){if(!+S.inp.nsel)S.inp.nsel=5}if(v==='grating'||v==='double')S.inp.target='bright';if(S.inp.solve!=='lam'&&S.inp.solve!=='d'&&S.inp.solve!=='L')S.inp.solve='lam';
+  if(S.inp.solve==='lam'&&v!=='double')S.inp.solve='d';
+  save();syncInputs();if(S.M){circFix();runPeaks()}refresh();drawView()}
+document.querySelectorAll('.expSeg button').forEach(b=>b.addEventListener('click',()=>setExp(b.dataset.v)));
 document.querySelectorAll('#tgtSeg button').forEach(b=>b.addEventListener('click',()=>{S.inp.target=b.dataset.v;save();syncInputs();if(S.M)runPeaks();refresh();drawView()}));
 document.querySelectorAll('#nselSeg button').forEach(b=>b.addEventListener('click',()=>{S.inp.nsel=+b.dataset.v;save();syncInputs();refresh();drawView()}));
 document.querySelectorAll('#solve button').forEach(b=>b.addEventListener('click',()=>{S.inp.solve=b.dataset.v;save();syncInputs();refresh()}));
 const numIn=v=>{const t=String(v).trim();return t===''?null:parseFloat(t)};
-[['inL','L'],['inD','d'],['inLam','lam']].forEach(([id,k])=>$(id).addEventListener('input',e=>{const key=k==='d'&&S.inp.exp==='single'?'a':k;S.inp[key]=numIn(e.target.value);save();refresh()}));
+[['inL','L'],['inD','d'],['inLam','lam']].forEach(([id,k])=>$(id).addEventListener('input',e=>{const key=k==='d'?EXPS[EXP()].k:k;S.inp[key]=numIn(e.target.value);save();refresh()}));
 ['uL','uD','uLam','uPx'].forEach(k=>$(k).addEventListener('input',e=>{S.unc[k]=numIn(e.target.value);save();refresh()}));
 const fmtV=(s,v)=>s==='lam'?f2(v,0)+' nm':s==='d'?f2(v,3)+' mm':f2(v,1)+' cm';
 function drawFit(svg0,W0,H0){const svg=svg0||$('fitSvg'),W=W0||svg.clientWidth,H=H0||svg.clientHeight;if(!W)return;const f=fit(),p=pxmm();
   if(!f||!p){svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#9aa8b4" font-size="14" text-anchor="middle">무늬를 2개 이상 찾으면 그래프가 나와요</text>`;return}
-  const a=usedPk().map(q=>({n:q.n,y:(q.t-f.b)/p}));const ks=f.k/p*Math.sign(linSlope());
-  const nmin=Math.floor(Math.min(...a.map(q=>q.n))),nmax=Math.ceil(Math.max(...a.map(q=>q.n))),ys=a.map(q=>q.y),y0=Math.min(...ys,ks*nmin),y1=Math.max(...ys,ks*nmax),ypad=(y1-y0)*0.08||0.1,ymin=y0-ypad,ymax=y1+ypad;
+  const a=usedPk().map(q=>({n:q.n,x:XN(q.n),y:(q.t-f.b)/p}));const ks=f.k/p*Math.sign(linSlope());
+  const nmin=Math.floor(Math.min(...a.map(q=>q.x))),nmax=Math.ceil(Math.max(...a.map(q=>q.x))),ys=a.map(q=>q.y),y0=Math.min(...ys,ks*nmin),y1=Math.max(...ys,ks*nmax),ypad=(y1-y0)*0.08||0.1,ymin=y0-ypad,ymax=y1+ypad;
   const ml=W<480?40:52,mr=14,mt=14,mb=88,rH=40;const X=n=>ml+(W-ml-mr)*(n-nmin+0.5)/(nmax-nmin+1),Y=y=>mt+(H-mt-mb)*(1-(y-ymin)/((ymax-ymin)||1));
   let g='';const st=Math.max(1,Math.ceil((nmax-nmin+1)/(W<480?8:14)));
-  for(let n=nmin;n<=nmax;n+=st)if(!(S.inp.exp==='single'&&n===0))g+=`<text x="${X(n)}" y="${H-mb+16}" fill="#9aa8b4" font-size="11" text-anchor="middle">${n}</text>`;
-  g+=`<text x="${(ml+W-mr)/2}" y="${H-4}" fill="#9aa8b4" font-size="12" text-anchor="middle">${S.inp.exp==='single'?'극소 차수 m':S.inp.target==='dark'?'어두운 무늬 차수 (n + ½)':'무늬 차수 n'}</text>`;
+  if(CIR())a.forEach(q=>g+=`<text x="${X(q.x)}" y="${H-mb+16}" fill="#9aa8b4" font-size="11" text-anchor="middle">${q.n}</text>`);
+  else for(let n=nmin;n<=nmax;n+=st)if(!(SG()&&n===0))g+=`<text x="${X(n)}" y="${H-mb+16}" fill="#9aa8b4" font-size="11" text-anchor="middle">${n}</text>`;
+  g+=`<text x="${(ml+W-mr)/2}" y="${H-4}" fill="#9aa8b4" font-size="12" text-anchor="middle">${CIR()?'어두운 고리 번호 m (간격은 1.22 : 2.23 : 3.24 …)':SG()?'극소 차수 m':S.inp.target==='dark'?'어두운 무늬 차수 (n + ½)':'무늬 차수 n'}</text>`;
   const yt=niceTicks(ymin,ymax,5);yt.forEach(t=>g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#26313b"/><text x="${ml-6}" y="${Y(t)+4}" fill="#9aa8b4" font-size="11" text-anchor="end">${+t.toFixed(2)}</text>`);
   g+=`<text x="${ml}" y="${mt-2}" fill="#9aa8b4" font-size="11">위치 (mm)</text>`;
   g+=`<line x1="${X(nmin-0.4)}" y1="${Y(ks*(nmin-0.4))}" x2="${X(nmax+0.4)}" y2="${Y(ks*(nmax+0.4))}" stroke="#3fd0e0" stroke-width="2"/>`;
-  a.forEach(q=>g+=`<circle cx="${X(q.n)}" cy="${Y(q.y)}" r="5" fill="#ffc857"/>`);
-  const res=a.map(q=>q.y-ks*q.n),rm=Math.max(0.02,...res.map(Math.abs)),ry=H-mb+44;
+  a.forEach(q=>g+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="5" fill="#ffc857"/>`);
+  const res=a.map(q=>q.y-ks*q.x),rm=Math.max(0.02,...res.map(Math.abs)),ry=H-mb+44;
   g+=`<line x1="${ml}" x2="${W-mr}" y1="${ry}" y2="${ry}" stroke="#3a4652"/><text x="${ml-6}" y="${ry+4}" fill="#9aa8b4" font-size="11" text-anchor="end">잔차</text>`;
-  a.forEach((q,i)=>{const h=res[i]/rm*(rH/2-4);g+=`<rect x="${X(q.n)-3}" y="${Math.min(ry,ry-h)}" width="6" height="${Math.abs(h)}" fill="#ffc857" opacity=".8"/>`});
+  a.forEach((q,i)=>{const h=res[i]/rm*(rH/2-4);g+=`<rect x="${X(q.x)-3}" y="${Math.min(ry,ry-h)}" width="6" height="${Math.abs(h)}" fill="#ffc857" opacity=".8"/>`});
   g+=`<text x="${W-mr}" y="${ry-rH/2+6}" fill="#9aa8b4" font-size="11" text-anchor="end">최대 ±${f2(rm,3)} mm</text>`;
   svg.innerHTML=g}
 function niceTicks(a,b,n){const span=b-a||1,st=Math.pow(10,Math.floor(Math.log10(span/n))),m=[1,2,5,10].find(x=>span/(x*st)<=n)*st,o=[];for(let t=Math.ceil(a/m)*m;t<=b+1e-9;t+=m)o.push(t);return o}
@@ -1182,12 +1454,12 @@ function checks(){const f=fit(),o=[];const add=(lvl,t)=>o.push(`<div class="msg 
   if(!f){add('bad','무늬를 2개 이상 찾아야 계산할 수 있어요.');return o.join('')}
   f.n>=8?add('good',`무늬 ${f.n}개를 썼어요. 충분해요.`):f.n>=5?add('good',`무늬 ${f.n}개를 썼어요.`):add('warn',`무늬가 ${f.n}개뿐이라 오차가 클 수 있어요. 희미한 무늬도 추가해 보세요.`);
   const rr=f.rms/f.k;rr<0.12?add('good','무늬 위치가 직선에 잘 맞아요.'):rr<0.2?add('warn','무늬 위치가 직선에서 조금 벗어나요. 차수를 확인해 보세요.'):add('bad','무늬 위치가 직선에서 많이 벗어나요. 차수를 잘못 매겼거나 무늬를 잘못 골랐을 수 있어요.');
-  const ns=usedPk().map(p=>p.n),miss=[];for(let n=Math.min(...ns);n<=Math.max(...ns);n++)if(!ns.includes(n)&&!(S.inp.exp==='single'&&n===0))miss.push(n);
-  if(miss.length)add('',S.inp.exp==='single'?'빠진 극소 차수: '+miss.join(', ')+'. 흐려서 못 찾았을 수 있어요.':'빠진 차수: '+miss.join(', ')+'. 흐려서 못 찾았거나, 슬릿 폭 때문에 사라진 차수일 수 있어요.');
-  if(S.ambig&&S.inp.exp!=='single')add('warn',`무늬 간격 후보가 두 가지(${f2(S.ambig[0],1)} px, ${f2(S.ambig[1],1)} px)로 비슷하게 그럴듯해요. 직선에 잘 맞아도 간격을 잘못 골랐을 수 있으니, 사진에서 밝은 무늬 사이에 어두운 틈이 하나씩 있는지 눈으로 확인하세요.`);
+  const ns=usedPk().map(p=>p.n),miss=[];for(let n=Math.min(...ns);n<=Math.max(...ns);n++)if(!ns.includes(n)&&!(SG()&&n===0))miss.push(n);
+  if(miss.length)add('',SG()?'빠진 극소 차수: '+miss.join(', ')+'. 흐려서 못 찾았을 수 있어요.':'빠진 차수: '+miss.join(', ')+'. 흐려서 못 찾았거나, 슬릿 폭 때문에 사라진 차수일 수 있어요.');
+  if(S.ambig&&!SG())add('warn',`무늬 간격 후보가 두 가지(${f2(S.ambig[0],1)} px, ${f2(S.ambig[1],1)} px)로 비슷하게 그럴듯해요. 직선에 잘 맞아도 간격을 잘못 골랐을 수 있으니, 사진에서 밝은 무늬 사이에 어두운 틈이 하나씩 있는지 눈으로 확인하세요.`);
   if(!S.scale||!pxmm()){add('bad','기준 길이가 정해지지 않아 mm로 바꿀 수 없어요. 2단계에서 정하세요.');return o.join('')}
   const rp=refPx(),span=f.k*(Math.max(...ns)-Math.min(...ns));if(!RECT_K(S.scale.kind)&&(rp<80||rp<0.3*span))add('warn','기준 막대가 짧아요. 더 긴 길이(예: 2~5 cm)에 맞추면 축척 오차가 줄어요.');
-  if(RECT_K(S.scale.kind)){if(S.card){add('good','스크린 카드 표식으로 사진을 펴고 축척을 정했어요.');if(cardK()===1&&+S.inp.bar50===50)add('','카드의 50 mm 막대를 자로 재 봤나요? 프린터가 크기를 줄이면 측정값도 같은 비율로 틀어져요.')}else add('good',S.scale.kind==='quad'?'네 점으로 사진을 펴고, 넣은 직사각형 크기로 축척을 정했어요.':'모눈으로 사진을 펴고, 모눈 한 칸 크기로 축척을 정했어요.')}
+  if(RECT_K(S.scale.kind)){if(S.card){add('good',S.card.tee?'스크린 카드의 T자 눈금으로 사진을 펴고 축척을 정했어요.':'스크린 카드 표식으로 사진을 펴고 축척을 정했어요.');if(cardK()===1&&+S.inp.bar50===50)add('','카드의 50 mm 막대를 자로 재 봤나요? 프린터가 크기를 줄이면 측정값도 같은 비율로 틀어져요.')}else add('good',S.scale.kind==='quad'?'네 점으로 사진을 펴고, 넣은 직사각형 크기로 축척을 정했어요.':'모눈으로 사진을 펴고, 모눈 한 칸 크기로 축척을 정했어요.')}
   else if(S.scale){const {ux,uy}=lineU(),bx=S.scale.B.x-S.scale.A.x,by=S.scale.B.y-S.scale.A.y,cos=Math.abs(bx*ux+by*uy)/rp,ang=Math.acos(Math.min(1,cos))*180/Math.PI;
     if(ang>10)add('warn',`기준 막대와 측정선의 방향이 ${ang.toFixed(0)}° 달라요. 사진이 기울었다면 방향마다 축척이 달라질 수 있어요.`);
     const mx=(S.scale.A.x+S.scale.B.x)/2-(S.line.x1+S.line.x2)/2,my=(S.scale.A.y+S.scale.B.y)/2-(S.line.y1+S.line.y2)/2,dd=Math.hypot(mx,my)/Math.max(S.img.width,S.img.height);
@@ -1215,25 +1487,25 @@ function drawUnc(){if(!$('advBox').open){return}const u=unc(),r=solve(),s=S.inp.
     <p class="small mut">각 요인의 상대 불확도를 제곱해서 더한 뒤 제곱근을 구했어요. 막대가 가장 긴 요인을 줄이는 것이 가장 효과적이에요.</p>`}
 $('advBox').addEventListener('toggle',()=>refresh());
 function blockReason(){const e=inpErr();if(e.length)return '4단계 입력값을 먼저 고쳐 주세요: '+e.join(' ');if(!S.scale||!S.scale.ok)return '2단계에서 기준 길이를 먼저 정해 주세요. 맞추기 전의 막대로는 기록하지 않아요.';if(!fit())return '먼저 무늬를 2개 이상 찾아 주세요.';return ''}
-function curRecord(){const u=unc(),r=solve(),f=fit(),pm=pxmm(),I=ids();return {exp:S.inp.exp,L:S.inp.L,d:S.inp.exp==='single'?null:S.inp.d,a:S.inp.exp==='single'?S.inp.a:null,lam:S.inp.lam,dy:dyMM(),n:f.n,rel:u?u.rel:null,at:new Date().toLocaleString('ko-KR'),solve:S.inp.solve,val:r.v,cmp:r.cmp,mode:modeName(),pxmm:pm,
-  env:S.inp.exp!=='single'&&S.env&&pm?S.env/pm:null,target:DARK()?'dark':'bright',used:[...I.values()].length,ids:[...I.entries()].map(([p,id])=>[id,p.n])}}
+function curRecord(){const u=unc(),r=solve(),f=fit(),pm=pxmm(),I=ids();return {exp:EXP(),L:S.inp.L,d:SG()?null:GAP(),a:SG()?GAP():null,gap:GAP(),lam:S.inp.lam,dy:dyMM(),n:f.n,rel:u?u.rel:null,at:new Date().toLocaleString('ko-KR'),solve:S.inp.solve,val:r.v,cmp:r.cmp,mode:modeName(),pxmm:pm,
+  env:!SG()&&S.env&&pm?S.env/pm:null,target:DARK()?'dark':'bright',used:[...I.values()].length,ids:[...I.entries()].map(([p,id])=>[id,p.n])}}
 $('saveRec').addEventListener('click',()=>{const why=blockReason();if(why){msg('recMsg',why,'warn');return}
   S.recs.push(curRecord());const ok=save();refresh();if(!ok)msg('recMsg','기록을 표에 더했지만 이 기기에는 저장하지 못했어요. 창을 닫기 전에 엑셀이나 프로젝트 파일로 내보내세요.','bad')});
-function modeName(){return (S.inp.exp==='single'?'단일슬릿 · ':'')+(S.card?'스크린 카드로 펴기':S.rect?(S.planeNote==='quad'?'네 점으로 펴기':'모눈으로 펴기'):'원본 사진')}
+function modeName(){return (EXP()!=='double'?expName(EXP())+' · ':'')+(S.card?(S.card.tee?'T자 눈금으로 펴기':'스크린 카드로 펴기'):S.rect?(S.planeNote==='quad'?'네 점으로 펴기':'모눈으로 펴기'):'원본 사진')}
 $('clearRec').addEventListener('click',()=>{if(!S.recs.length)return;if($('clearRec').dataset.c){S.recs=[];save();delete $('clearRec').dataset.c;$('clearRec').textContent='기록 모두 지우기';refresh()}else{$('clearRec').dataset.c=1;$('clearRec').textContent='한 번 더 누르면 지워져요'}});
-function recCSV(){return 'experiment,L(cm),d(mm),a(mm),lambda(nm),dy(mm),fringes,target,dy/L,time\n'+S.recs.map(r=>[r.exp||'double',r.L,r.d??'',r.a??'',r.lam,isNum(r.dy)?r.dy.toFixed(4):'',r.n,r.target||'bright',isNum(r.dy)?(r.dy/r.L).toFixed(5):'','"'+r.at+'"'].join(',')).join('\n')}
+function recCSV(){return 'experiment,L(cm),d(mm),a or D(mm),lambda(nm),dy(mm),fringes,target,dy/L,time\n'+S.recs.map(r=>[r.exp||'double',r.L,SGx(r.exp)?'':gapOf(r)??'',SGx(r.exp)?gapOf(r)??'':'',r.lam,isNum(r.dy)?r.dy.toFixed(4):'',r.n,r.target||'bright',isNum(r.dy)?(r.dy/r.L).toFixed(5):'','"'+r.at+'"'].join(',')).join('\n')}
 $('copyCsv').addEventListener('click',()=>{const t=recCSV();
   const ok=()=>{$('copyCsv').textContent='복사했어요';setTimeout(()=>$('copyCsv').textContent='표 복사(CSV)',1500)};
   try{navigator.clipboard.writeText(t).then(ok,()=>fb())}catch(e){fb()}
   function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}});
 function makeBook(){const R=S.recs,n=R.length,NM={lam:'파장 λ (nm)',d:GAPN()+' (mm)',L:'거리 L (cm)'},G=recGroups(R),gOf=new Map();G.forEach(g=>g.idx.forEach(i=>gOf.set(i,g)));
-  const head=['번호','기록 시각','실험','조건','거리 L (cm)','슬릿 간격 d 또는 폭 a (mm)','파장 λ (nm)','간격 Δy (mm)','쓴 무늬 수','무늬 종류','사진 처리','Δy/L (×10⁻³)','Δy로 구한 λ (nm)','Δy로 구한 d 또는 a (mm)','무늬 묶음 간격 (mm)','상대 불확도 (%)'].map(v=>({v,s:'h'}));
-  const rows=[[{v:'이중·단일슬릿 측정 기록',s:'t'}],['각 기록은 기록할 때의 실험 종류·슬릿·파장을 그대로 간직해요. L~N 열은 엑셀 수식이라 그 줄의 값을 고치면 다시 계산돼요. 이중슬릿 Δy = λL/d, 단일슬릿 극소 간격 Δy = λL/a.'],[],head];
-  R.forEach((r,i)=>{const k=i+5,g=gOf.get(i),sg=(r.exp||'double')==='single',gap=sg?r.a:r.d;rows.push([i+1,r.at,sg?'단일슬릿':'이중슬릿',g?g.gi+1:'',{v:r.L,s:'n1'},{v:gap,s:'n3'},{v:r.lam,s:'n0'},{v:r.dy,s:'n3'},r.n,r.target==='dark'?(sg?'극소':'어두운 무늬'):'밝은 무늬',r.mode||'',
-    {f:`H${k}/(E${k}*10)*1000`,s:'n3'},{f:`H${k}*F${k}/(E${k}*10)*1000000`,s:'n0'},{f:`G${k}*0.000001*E${k}*10/H${k}`,s:'n3'},isNum(r.env)?{v:r.env,s:'n3'}:'',isNum(r.rel)?{v:r.rel*100,s:'n1'}:''])});
+  const head=['번호','기록 시각','실험','조건','거리 L (cm)','슬릿·구멍 크기 d, a, D (mm)','파장 λ (nm)','간격 Δy (mm)','쓴 무늬 수','무늬 종류','사진 처리','Δy/L (×10⁻³)','Δy로 구한 λ (nm)','Δy로 구한 d, a, D (mm)','무늬 묶음 간격 (mm)','상대 불확도 (%)'].map(v=>({v,s:'h'}));
+  const rows=[[{v:'빛의 회절·간섭 측정 기록',s:'t'}],['각 기록은 기록할 때의 실험 종류·슬릿·파장을 그대로 간직해요. L~N 열은 엑셀 수식이라 그 줄의 값을 고치면 다시 계산돼요. 이중슬릿·회절격자 Δy = λL/d, 단일슬릿 극소 간격 Δy = λL/a, 원형 구멍은 간격 칸에 첫째 어두운 고리 반지름 r₁ = 1.22λL/D.'],[],head];
+  R.forEach((r,i)=>{const k=i+5,g=gOf.get(i),e=r.exp||'double',sg=SGx(e),gap=gapOf(r),F=FK(e);rows.push([i+1,r.at,expName(e),g?g.gi+1:'',{v:r.L,s:'n1'},{v:gap,s:'n3'},{v:r.lam,s:'n0'},{v:r.dy,s:'n3'},r.n,r.target==='dark'?(e==='circle'?'어두운 고리':sg?'극소':'어두운 무늬'):'밝은 무늬',r.mode||'',
+    {f:`H${k}/(E${k}*10)*1000`,s:'n3'},{f:`H${k}*F${k}/(${F}*E${k}*10)*1000000`,s:'n0'},{f:`${F}*G${k}*0.000001*E${k}*10/H${k}`,s:'n3'},isNum(r.env)?{v:r.env,s:'n3'}:'',isNum(r.rel)?{v:r.rel*100,s:'n1'}:''])});
   if(n){rows.push([],[{v:'Δy–L 분석 (조건별)',s:'h'}],['앱 화면의 분석과 같은 계산 결과예요. 조건이 다른 기록은 섞지 않아요.']);
     rows.push(['조건','실험','슬릿 (mm)','λ (nm)','기록 수','서로 다른 L 수','측정 기울기 (mm/cm)','이론 기울기 (mm/cm)','측정 ÷ 이론','Δy/L 흩어짐 (%)','슬릿을 믿을 때 λ (nm)','λ를 믿을 때 슬릿 (mm)','L 원점 어긋남 (cm)','진단'].map(v=>({v,s:'h'})));
-    G.forEach(g=>rows.push([g.gi+1,g.exp==='single'?'단일슬릿':'이중슬릿',{v:g.gap,s:'n3'},{v:g.lam,s:'n0'},g.n,g.nL||'',isNum(g.slope)?{v:g.slope,s:'n3'}:'',isNum(g.th)?{v:g.th,s:'n3'}:'',isNum(g.ratio)?{v:g.ratio,s:'n3'}:'',isNum(g.cv)?{v:g.cv*100,s:'n1'}:'',isNum(g.lamM)?{v:g.lamM,s:'n0'}:'',isNum(g.gapM)?{v:g.gapM,s:'n3'}:'',isNum(g.L0)?{v:g.L0,s:'n1'}:'',(g.diag||'')+(g.diag2?' '+g.diag2:'')]))}
+    G.forEach(g=>rows.push([g.gi+1,expName(g.exp),{v:g.gap,s:'n3'},{v:g.lam,s:'n0'},g.n,g.nL||'',isNum(g.slope)?{v:g.slope,s:'n3'}:'',isNum(g.th)?{v:g.th,s:'n3'}:'',isNum(g.ratio)?{v:g.ratio,s:'n3'}:'',isNum(g.cv)?{v:g.cv*100,s:'n1'}:'',isNum(g.lamM)?{v:g.lamM,s:'n0'}:'',isNum(g.gapM)?{v:g.gapM,s:'n3'}:'',isNum(g.L0)?{v:g.L0,s:'n1'}:'',(g.diag||'')+(g.diag2?' '+g.diag2:'')]))}
   else rows.push(['아직 기록이 없어요. 5단계에서 \'이 측정 기록하기\'를 누르면 여기에 쌓여요.']);
   const sh1={name:'측정 기록',rows,cols:[6,20,10,7,11,14,11,12,9,11,18,13,15,16,15,13]};
   // current measurement
@@ -1241,15 +1513,15 @@ function makeBook(){const R=S.recs,n=R.length,NM={lam:'파장 λ (nm)',d:GAPN()+
   const kv=(k,v,st)=>cur.push([k,v==null||v===''||(typeof v==='number'&&!isFinite(v))?'':(st?{v,s:st}:v)]);
   kv('내보낸 시각',new Date().toLocaleString('ko-KR'));kv('사진 처리 방식',S.img?modeName():'');kv('축척 (픽셀/mm)',pm,'n3');
   if(S.card)kv('카드 인쇄 배율 (%)',cardK()*100,'n1');kv('직선 기울기 (픽셀/무늬)',f?f.k:null,'n3');kv('기울기 표준오차 (픽셀)',f?f.se:null,'n3');
-  kv('실험',S.inp.exp==='single'?'단일슬릿':'이중슬릿');kv('잰 무늬',DARK()?(S.inp.exp==='single'?'극소(어두운 무늬)':'어두운 무늬'):'밝은 무늬');kv(S.inp.exp==='single'?'극소 간격 Δy (mm)':'무늬 간격 Δy (mm)',dy,'n3');kv('쓴 무늬 수',f?f.n:null);kv('거리 L (cm)',S.inp.L,'n1');kv(GAPN()+' (mm)',GAP(),'n3');kv('파장 λ (nm)',S.inp.lam,'n0');
-  if(S.inp.exp==='single'&&isNum(dy))kv('가운데 밝은 무늬 폭 W = 2Δy (mm)',2*dy,'n3');
+  kv('실험',expName(EXP()));kv('잰 무늬',DARK()?(CIR()?'어두운 고리':SG()?'극소(어두운 무늬)':'어두운 무늬'):'밝은 무늬');kv(MODE_T[EXP()].dy+' (mm)',dy,'n3');kv('쓴 무늬 수',f?f.n:null);kv('거리 L (cm)',S.inp.L,'n1');kv(GAPN()+' (mm)',GAP(),'n3');kv('파장 λ (nm)',S.inp.lam,'n0');
+  if(CIR()&&isNum(dy))kv('가운데 밝은 원반 지름 = 2r₁ (mm)',2*dy,'n3');else if(SG()&&isNum(dy))kv('가운데 밝은 무늬 폭 W = 2Δy (mm)',2*dy,'n3');
   kv('구한 값',NM[S.inp.solve]);kv('구한 값의 크기',r.v,S.inp.solve==='d'?'n3':S.inp.solve==='L'?'n1':'n0');kv('비교값(표시값)',r.cmp,S.inp.solve==='d'?'n3':S.inp.solve==='L'?'n1':'n0');kv('비교값과 차이 (%)',Number.isFinite(r.dev)?r.dev*100:null,'n1');
-  if(S.inp.exp!=='single'&&S.env&&pm){kv('무늬 묶음 간격 (mm)',S.env/pm,'n3');kv('슬릿 폭 a 어림 (mm)',S.inp.lam*1e-6*S.inp.L*10/(S.env/pm),'n3')}
+  if(!SG()&&S.env&&pm){kv('무늬 묶음 간격 (mm)',S.env/pm,'n3');kv('슬릿 폭 a 어림 (mm)',S.inp.lam*1e-6*S.inp.L*10/(S.env/pm),'n3')}
   const u=$('advBox').open?unc():null;if(u){kv('상대 불확도 (%)',u.rel*100,'n1');u.parts.forEach(p=>kv(' · '+p[0]+' (%)',p[1]*100,'n1'))}
   cur.push([],[{v:'무늬 위치',s:'h'}],['차수 n','위치 (픽셀)','위치 (mm, 0차 기준)','직선 예측 (mm)','잔차 (mm)','표시'].map(v=>({v,s:'h'})));
-  if(f&&pm){const I=ids(),a=usedPk().sort((x,y)=>x.n-y.n),lf=linfit(a.map(p=>p.n),a.map(p=>p.t)),sg=Math.sign(lf.k)||1,st=cur.length+1;
-    a.forEach((p,i)=>{const k=st+i;cur.push([p.n,{v:p.t,s:'n1'},{v:(p.t-lf.b)*sg/pm,s:'n3'},{f:`A${k}*${dy}`,v:p.n*dy,s:'n3'},{f:`C${k}-D${k}`,s:'n3'},I.get(p)||''])});
-    const e=st+a.length-1;cur.push([],['기울기로 구한 Δy (mm)','','',{f:`SLOPE(C${st}:C${e},A${st}:A${e})`,s:'n3'}])}
+  if(f&&pm){const I=ids(),a=usedPk().sort((x,y)=>x.n-y.n),lf=linfit(a.map(p=>XN(p.n)),a.map(p=>p.t)),sg=Math.sign(lf.k)||1,st=cur.length+1;
+    a.forEach((p,i)=>{const k=st+i;cur.push([p.n,{v:p.t,s:'n1'},{v:(p.t-lf.b)*sg/pm,s:'n3'},CIR()?{v:XN(p.n)*dy,s:'n3'}:{f:`A${k}*${dy}`,v:p.n*dy,s:'n3'},{f:`C${k}-D${k}`,s:'n3'},I.get(p)||''])});
+    const e=st+a.length-1;if(!CIR())cur.push([],['기울기로 구한 Δy (mm)','','',{f:`SLOPE(C${st}:C${e},A${st}:A${e})`,s:'n3'}])}
   const sh2={name:'이번 측정',rows:cur,cols:[26,14,18,15,12,8]};
   return XL.build([sh2,sh1])}
 let DL=null;(async()=>{try{DL=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){DL=null}
@@ -1310,11 +1582,11 @@ $('labLink').addEventListener('change',()=>{const v=$('labLink').value.trim();if
 $('recTab').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.recs.splice(+b.dataset.del,1);save();refresh()});
 $('saveRetry').addEventListener('click',()=>{save()});
 const GCOL=['#ffc857','#7bd88f','#c792ea','#ff8a65','#4fc3f7'];
-function recGroups(R){const m=new Map();R.forEach((r,i)=>{const exp=r.exp||'double',gap=exp==='single'?r.a:r.d,k=exp+'|'+gap+'|'+r.lam;if(!m.has(k))m.set(k,{exp,gap,lam:r.lam,idx:[]});m.get(k).idx.push(i)});
-  return [...m.values()].map((G,gi)=>{const rs=G.idx.map(i=>R[i]).filter(r=>isNum(r.dy)&&r.L>0),sy=G.exp==='single'?'a':'d',o={...G,gi,col:GCOL[gi%GCOL.length],sym:sy,
-    label:`${G.exp==='single'?'단일슬릿':'이중슬릿'} ${sy} = ${f2(G.gap,3)} mm, λ = ${f2(G.lam,0)} nm`,th:isNum(G.gap)&&G.gap>0&&isNum(G.lam)?G.lam*1e-6*10/G.gap:NaN,n:rs.length};
+function recGroups(R){const m=new Map();R.forEach((r,i)=>{const exp=r.exp||'double',gap=gapOf(r),k=exp+'|'+gap+'|'+r.lam;if(!m.has(k))m.set(k,{exp,gap,lam:r.lam,idx:[]});m.get(k).idx.push(i)});
+  return [...m.values()].map((G,gi)=>{const rs=G.idx.map(i=>R[i]).filter(r=>isNum(r.dy)&&r.L>0),sy=(EXPS[G.exp]||EXPS.double).sy,F=FK(G.exp),o={...G,gi,col:GCOL[gi%GCOL.length],sym:sy,
+    label:`${expName(G.exp)} ${sy} = ${f2(G.gap,3)} mm, λ = ${f2(G.lam,0)} nm`,th:isNum(G.gap)&&G.gap>0&&isNum(G.lam)?F*G.lam*1e-6*10/G.gap:NaN,n:rs.length};
     if(!rs.length)return o;o.slope=rs.reduce((s,r)=>s+r.L*r.dy,0)/rs.reduce((s,r)=>s+r.L*r.L,0);o.ratio=o.slope/o.th;const Ls=new Set(rs.map(r=>r.L));o.nL=Ls.size;
-    if(Ls.size>=2&&rs.length>=2){const rat=rs.map(r=>r.dy/r.L),mm=rat.reduce((s,v)=>s+v,0)/rat.length,sd=Math.sqrt(rat.reduce((s,v)=>s+(v-mm)**2,0)/(rat.length-1));o.mean=mm;o.cv=sd/mm;o.off=isNum(o.th)?mm/o.th-1:NaN;o.lamM=mm*G.gap/10*1e6;o.gapM=G.lam*1e-6*10/mm;
+    if(Ls.size>=2&&rs.length>=2){const rat=rs.map(r=>r.dy/r.L),mm=rat.reduce((s,v)=>s+v,0)/rat.length,sd=Math.sqrt(rat.reduce((s,v)=>s+(v-mm)**2,0)/(rat.length-1));o.mean=mm;o.cv=sd/mm;o.off=isNum(o.th)?mm/o.th-1:NaN;o.lamM=mm*G.gap/10*1e6/F;o.gapM=F*G.lam*1e-6*10/mm;
       o.kind=o.cv<0.05&&Math.abs(o.off)>0.05?'scale':o.cv<0.05?'good':'scatter'}
     if(rs.length>=3&&Ls.size>=3){const fl=linfit(rs.map(r=>r.L),rs.map(r=>r.dy));o.L0=fl.b/fl.k}
     o.diag=!o.kind?'거리 L을 다르게 해서 한 번 더 기록하면 어떤 종류의 오차인지 알려 줄게요.':o.kind==='scale'?`거리를 바꿔도 Δy/L이 거의 일정한데(흩어짐 ${(o.cv*100).toFixed(1)}%), 이론과 ${o.off>0?'+':''}${(o.off*100).toFixed(0)}% 다르게 어긋나요. 늘 같은 비율로 어긋나는 원인이에요: ${sy}나 λ의 표시값, 또는 축척(카드·모눈 인쇄 배율 등). ${sy}를 믿으면 λ ≈ ${o.lamM.toFixed(0)} nm, λ를 믿으면 ${sy} ≈ ${o.gapM.toFixed(3)} mm예요. 어느 쪽인지는 이 그래프만으로는 가릴 수 없어요.`
@@ -1342,8 +1614,45 @@ function frTable(){const I=ids(),u=[...I.keys()].sort((a,b)=>a.t-b.t),pm=pxmm(),
   const pos=p=>pm?Math.abs(p.t-u[0].t)/pm:NaN;
   $('frTab').innerHTML='<tr><th>차수</th><th>위치 '+(pm?'(mm)':'(px)')+'</th><th>앞과 간격</th></tr>'+u.map((p,i)=>{const x=pm?pos(p):p.t-u[0].t,g=i?(pm?pos(p)-pos(u[i-1]):p.t-u[i-1].t):NaN,dn=i?Math.abs(p.n-u[i-1].n):1;
     return `<tr><td><b>${I.get(p)}</b></td><td>${f2(x,pm?3:1)}</td><td>${i?f2(g,pm?3:1)+(dn!==1?` <span class="mut">(${dn}칸)</span>`:''):''}</td></tr>`}).join('');
-  const a=u[0],b=u[u.length-1],dn=Math.abs(b.n-a.n),avg=pm&&dn?Math.abs(b.t-a.t)/pm/dn:NaN,id0=I.get(a),id1=I.get(b);
-  $('frAvg').innerHTML=pm&&f?`양 끝으로 구한 평균 간격 = (${id0}차와 ${id1}차 사이 거리) ÷ ${dn}${dn!==u.length-1?' (차수 차이)':''} = <b>${f2(avg,3)} mm</b> · 모든 점을 쓴 직선 맞춤 = <b>${f2(dyMM(),3)} mm</b>`+(S.inp.exp==='single'?' · 가운데 밝은 무늬는 ±1 사이라 2칸이에요.':''):''}
+  const a=u[0],b=u[u.length-1],dn=Math.abs(b.n-a.n),dx=Math.abs(XN(b.n)-XN(a.n)),avg=pm&&dx?Math.abs(b.t-a.t)/pm/dx:NaN,id0=I.get(a),id1=I.get(b);
+  if(CIR()){$('frAvg').innerHTML=pm&&f?`양 끝 고리(${id0}, ${id1}) 사이 거리 ÷ ${f2(dx,3)} (고리 위치 비율로 환산) = <b>r₁ ${f2(avg,3)} mm</b> · 모든 고리를 쓴 직선 맞춤 r₁ = <b>${f2(dyMM(),3)} mm</b>. 첫째 고리 지름 = 2r₁ = ${f2(2*dyMM(),3)} mm`:'';return}
+  $('frAvg').innerHTML=pm&&f?`양 끝으로 구한 평균 간격 = (${id0}차와 ${id1}차 사이 거리) ÷ ${dn}${dn!==u.length-1?' (차수 차이)':''} = <b>${f2(avg,3)} mm</b> · 모든 점을 쓴 직선 맞춤 = <b>${f2(dyMM(),3)} mm</b>`+(SG()?' · 가운데 밝은 무늬는 ±1 사이라 2칸이에요.':''):''}
+
+
+
+// 원형 구멍: 측정선이 밝은 원반의 중심을 지나도록 옮긴다(중심을 벗어나면 고리를 현으로 잘라 반지름이 작게 재짐)
+function circFix(){if(!CIR()||!S.M||!S.line)return;const {w,h}=S.M,A=S.M.col==='green'?S.M.P:S.M.R;let mx=0;for(let i=0;i<A.length;i++)if(A[i]>mx)mx=A[i];if(!mx)return;
+  let sx=0,sy=0,sw=0;const th=mx*0.5;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=A[y*w+x];if(v>=th){const q=v-th;sx+=x*q;sy+=y*q;sw+=q}}if(!sw)return;
+  const cx=sx/sw,cy=sy/sw,L=S.line,ux=(L.x2-L.x1),uy=(L.y2-L.y1),l=Math.hypot(ux,uy)||1,nx=-uy/l,ny=ux/l,mx0=(L.x1+L.x2)/2,my0=(L.y1+L.y2)/2,d=(cx-mx0)*nx+(cy-my0)*ny,t=((cx-mx0)*ux+(cy-my0)*uy)/l;
+  L.x1+=nx*d;L.x2+=nx*d;L.y1+=ny*d;L.y2+=ny*d;L.hw=Math.min(L.hw,6)}
+/* ---------- 한 걸음 더: 실험 종류 ---------- */
+const MODE_T={double:{intro:'Δy = λL / d 에서 세 값 중 두 개를 넣으면 나머지 하나를 구해요.',dy:'무늬 간격 Δy'},
+  single:{intro:'어두운 무늬(극소) 간격 Δy = λL / a 에서 세 값 중 두 개를 넣으면 나머지 하나를 구해요.',dy:'극소 간격 Δy'},
+  circle:{intro:'첫째 어두운 고리의 반지름 r₁ = 1.22 λL / D 에서 세 값 중 두 개를 넣으면 나머지 하나를 구해요.',dy:'첫째 어두운 고리 반지름 r₁'},
+  grating:{intro:'밝은 무늬 간격 Δy = λL / d (d = 격자 간격)에서 세 값 중 두 개를 넣으면 나머지 하나를 구해요.',dy:'무늬 간격 Δy'}};
+function modeUI(){const E=EXP(),nm=expName(E);if($('modePillT'))$('modePillT').textContent=nm;
+  $('modeBar').hidden=E==='double';$('modeBarT').textContent=nm;
+  document.querySelectorAll('.xpick').forEach(b=>{const on=b.dataset.v===E;b.classList.toggle('cur',on);b.setAttribute('aria-pressed',on)});
+  $('xPanel').hidden=!(E!=='double');$('xNone').hidden=E!=='double';
+  const dy=dyMM(),r=solve(),T=MODE_T[E];
+  $('xRes').innerHTML=Number.isFinite(dy)?`${T.dy} = <b>${f2(dy,3)} mm</b>`+(Number.isFinite(r.v)?` → 구한 ${NAMES[S.inp.solve]} = <b>${fmtV(S.inp.solve,r.v)}</b>`+(Number.isFinite(r.dev)?` <span class="mut">(비교값과 ${r.dev>0?'+':''}${(r.dev*100).toFixed(1)}%)</span>`:''):''):'아직 측정하지 않았어요. 사진을 넣고 2~4단계를 마치면 결과가 여기에 나와요.'}
+document.querySelectorAll('.xpick').forEach(b=>b.addEventListener('click',()=>{setExp(b.dataset.v);modeUI();if(S.img)S.photoMsg=photoCheck()}));
+$('modeBack').addEventListener('click',()=>{setExp('double');modeUI()});
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{go(+b.dataset.goto);window.scrollTo({top:0,behavior:'smooth'})}));
+// 원형 구멍: 가운데 원반에서 바깥으로 어두운 고리를 1, 2, 3 … 번 찾는다. 고리 사이 간격은 일정하지 않다(1.22 : 2.23 : 3.24 …).
+function detectCircle(p){const n=p.length;let mx=0;for(const v of p)mx=Math.max(mx,v);if(!mx||n<20)return null;
+  const q=p.map(v=>Math.log(Math.max(v,0)+0.01*mx)),s=gauss(q,Math.max(1.5,n/300));
+  const wide=gauss(p,Math.max(3,n/60));let c=0;for(let i=1;i<n;i++)if(wide[i]>wide[c])c=i;
+  const walk=d=>{let i=c,best=c;for(let k=0;k<n;k++){i+=d;if(i<1||i>=n-1)return -1;if(s[i]<s[best])best=i;if(s[i]>s[best]+0.12&&i!==best)return best}return -1};
+  const L1=walk(-1),R1=walk(1);if(L1<0||R1<0)return null;
+  let cc=(L1+R1)/2,r=(R1-L1)/2,arr=[];const X=m=>czOf(m)/1.2197;
+  for(let it=0;it<3;it++){arr=[];for(const sg of[-1,1])for(let m=1;m<30;m++){const pred=cc+sg*r*X(m),win=0.28*r*(X(m+1)-X(m)),a=Math.round(pred-win),b=Math.round(pred+win);if(a<1||b>=n-1)break;
+      let bi=a;for(let j=a;j<=b;j++)if(s[j]<s[bi])bi=j;const span=Math.max(2,Math.round(r*0.45));let lh=-1e9,rh=-1e9;
+      for(let j=Math.max(0,bi-span);j<bi;j++)lh=Math.max(lh,s[j]);for(let j=bi+1;j<=Math.min(n-1,bi+span);j++)rh=Math.max(rh,s[j]);
+      if((m>1&&(bi===a||bi===b))||Math.min(lh,rh)-s[bi]<0.06)break;arr.push({x:bi,n:sg*m,v:p[bi]})}
+    if(arr.length<2||!arr.some(a=>a.n<0)||!arr.some(a=>a.n>0))return null;
+    const lf=linfit(arr.map(a=>Math.sign(a.n)*X(Math.abs(a.n))),arr.map(a=>a.x));cc=lf.b;r=Math.abs(lf.k)}
+  return {P:r,c:cc,arr:arr.sort((a,b)=>a.x-b.x)}}
 
 /* ---------- refresh ---------- */
 function refresh(){
@@ -1352,6 +1661,7 @@ function refresh(){
   $('hw').value=S.line?Math.round(S.line.hw):10;
   const rp=refPx(),p=pxmm();$('refPx').textContent=rp?f2(rp,0)+' px':'–';$('pxmm').textContent=p?f2(p,1)+' px':'–';
   if(S.orig){let t,cl;if(S.quadEdit){t='노란 동그라미 네 개를 직사각형 꼭짓점에 맞춘 뒤 \'펴기 적용\'을 누르세요.';cl=''}
+    else if(S.rect&&S.planeNote==='card'&&S.card&&S.card.tee){t=`스크린 카드의 T자 눈금(가로 ${S.card.nX}칸·세로 ${S.card.nY}칸)으로 사진을 정면으로 펴고 축척을 정했어요. 회색 창 안에서 무늬를 찾아요.`;cl='good'}
     else if(S.rect&&S.planeNote==='card'){t='스크린 카드의 원 표식 4개를 찾아 사진을 정면으로 폈어요. 회색 창 안에서 무늬를 찾아요.'+(S.card&&S.card.mirror?' 카드 뒤쪽에서 비쳐 보이는 면을 찍은 사진이라 좌우를 뒤집어 폈어요.':'')+(S.card&&!S.card.hole?' (방향 표식을 못 찾아 방향은 짐작했어요.)':'');cl='good'}
     else if(S.rect&&S.planeNote==='quad'){t='네 점으로 사진을 정면으로 폈어요.';cl='good'}
     else if(S.rect){t=`모눈을 찾아 사진을 정면으로 폈어요(모눈 선 ${S.plane.nx}×${S.plane.ny}개, 맞춤 오차 ${f2(S.plane.rms,1)} px).`;cl='good';
@@ -1371,8 +1681,8 @@ function refresh(){
   {const ns=S.pk.filter(p=>Number.isFinite(p.n)).map(p=>p.n);$('barCnt').textContent=S.pk.length+'개';$('barRange').textContent=ns.length?`차수 ${Math.min(...ns)} ~ ${Math.max(...ns)}`:''}
   $('selCard').hidden=S.sel<0;if(S.sel>=0&&S.pk[S.sel])$('selInfo').textContent=`차수 ${S.pk[S.sel].n}, 위치 ${f2(S.pk[S.sel].t,1)} px`;
   if(S.frNote){msg('frMsg',S.frNote,'warn');S.frNote=''}
-  else if(S.inp.exp!=='single'&&S.env&&f&&p)msg('frMsg',`무늬가 ${f2(S.env/p,2)} mm마다 묶여 보이는데, 슬릿 하나의 폭 때문에 생기는 '사라지는 차수'예요. 무늬 간격은 더 촘촘한 ${f2(dy,3)} mm로 쟀어요.`,'good');
-  else if(S.inp.exp!=='single'&&(S.ambig||S.alt)&&f)msg('frMsg',`무늬 간격이 두 종류로 보여요. 지금은 ${f2(f.k,1)} px 간격을 썼어요. 사진과 비교해서 아니라면 '간격 ½로'나 '간격 ×2로'를 눌러 보세요.`,'warn');
+  else if(!SG()&&S.env&&f&&p)msg('frMsg',`무늬가 ${f2(S.env/p,2)} mm마다 묶여 보이는데, 슬릿 하나의 폭 때문에 생기는 '사라지는 차수'예요. 무늬 간격은 더 촘촘한 ${f2(dy,3)} mm로 쟀어요.`,'good');
+  else if(!SG()&&(S.ambig||S.alt)&&f)msg('frMsg',`무늬 간격이 두 종류로 보여요. 지금은 ${f2(f.k,1)} px 간격을 썼어요. 사진과 비교해서 아니라면 '간격 ½로'나 '간격 ×2로'를 눌러 보세요.`,'warn');
   else if(!f&&S.img)msg('frMsg','무늬를 찾지 못했어요. 선을 무늬 위로 옮기거나 \'무늬 추가\'로 직접 찍어 주세요.','bad');else msg('frMsg','');
   if(!pxmm()&&S.img&&S.step===3)msg('frMsg','2단계에서 기준 길이를 먼저 정해야 mm로 바꿀 수 있어요.','warn');
   if(S.step===3)frTable();
@@ -1380,21 +1690,23 @@ function refresh(){
   const r=solve(),s=S.inp.solve;$('resLab').textContent='구한 '+NAMES[s];$('resVal').textContent=Number.isFinite(r.v)?fmtV(s,r.v):'–';
   {const dy=dyMM(),{L,d,lam,solve:sv}=S.inp,f=fit();let t='무늬 간격을 먼저 재면 여기에 계산 과정이 나와요.';
     const dd=GAP(),sy=SYM();
-    if(Number.isFinite(dy)&&f&&!inpErr().length){const pm=pxmm(),kpx=f.k;t=`${S.inp.exp==='single'?'극소 간격':'무늬 간격'}: 직선 기울기 ${f2(kpx,1)} 픽셀 ÷ 축척 ${f2(pm,1)} 픽셀/mm = Δy ${f2(dy,3)} mm`;
-      if(sv==='lam')t+=`<br>λ = Δy·${sy}/L = ${f2(dy,3)} mm × ${f2(dd,3)} mm ÷ ${f2(L*10,0)} mm = ${f2(dy*dd/(L*10),7)} mm = <b>${f2(dy*dd/(L*10)*1e6,0)} nm</b>`;
-      else if(sv==='d')t+=`<br>${sy} = λL/Δy = ${f2(lam*1e-6,7)} mm × ${f2(L*10,0)} mm ÷ ${f2(dy,3)} mm = <b>${f2(lam*1e-6*L*10/dy,3)} mm</b>`;
-      else t+=`<br>L = Δy·${sy}/λ = ${f2(dy,3)} mm × ${f2(dd,3)} mm ÷ ${f2(lam*1e-6,7)} mm = ${f2(dy*dd/(lam*1e-6),0)} mm = <b>${f2(dy*dd/(lam*1e-6)/10,1)} cm</b>`;}
-    $('exNow').innerHTML=t}
-  if(S.inp.exp==='single'){const dy=dyMM();$('envOut').innerHTML=Number.isFinite(dy)?`가운데 밝은 무늬 폭 W = 2Δy = <b>${f2(2*dy,3)} mm</b> (= 2λL/a)`:''}
-  else{const pm=pxmm(),em=S.env&&pm?S.env/pm:0,aw=em?S.inp.lam*1e-6*S.inp.L*10/em:0;$('envOut').innerHTML=em&&aw>0?`무늬 묶음 간격 ${f2(em,2)} mm → 슬릿 하나의 폭 a ≈ λL/(묶음 간격) = <b>${f2(aw,3)} mm</b> (d/a ≈ ${f2(S.inp.d/aw,1)})`:''}
+    if(Number.isFinite(dy)&&f&&!inpErr().length){const pm=pxmm(),kpx=f.k;const cir=CIR(),Y=cir?'r₁':'Δy',F=FK(EXP()),Fs=cir?'1.22·':'',Fd=cir?'(1.22 × ':'(';t=`${MODE_T[EXP()].dy}: 직선 기울기 ${f2(kpx,1)} 픽셀 ÷ 축척 ${f2(pm,1)} 픽셀/mm = ${Y} ${f2(dy,3)} mm`;
+      if(sv==='lam')t+=`<br>λ = ${Y}·${sy}/(${Fs}L) = ${f2(dy,3)} mm × ${f2(dd,3)} mm ÷ ${Fd}${f2(L*10,0)} mm) = ${f2(dy*dd/(F*L*10),7)} mm = <b>${f2(dy*dd/(F*L*10)*1e6,0)} nm</b>`;
+      else if(sv==='d')t+=`<br>${sy} = ${Fs}λL/${Y} = ${cir?'1.22 × ':''}${f2(lam*1e-6,7)} mm × ${f2(L*10,0)} mm ÷ ${f2(dy,3)} mm = <b>${f2(F*lam*1e-6*L*10/dy,3)} mm</b>`;
+      else t+=`<br>L = ${Y}·${sy}/(${Fs}λ) = ${f2(dy,3)} mm × ${f2(dd,3)} mm ÷ ${Fd}${f2(lam*1e-6,7)} mm) = ${f2(dy*dd/(F*lam*1e-6),0)} mm = <b>${f2(dy*dd/(F*lam*1e-6)/10,1)} cm</b>`;
+      if(EXP()==='grating'&&isNum(L)&&L>0){const nmax=Math.max(...usedPk().map(p=>Math.abs(p.n))),th=Math.atan(nmax*dy/(L*10));if(th>0.1)t+=`<br><span class="small">가장 바깥 무늬의 각도가 약 ${f2(th*180/Math.PI,1)}°예요. 각이 커서 sinθ ≈ y/L 근사의 오차가 약 ${f2((1/Math.cos(th)-1)*100,1)}% 생겨요. L을 늘리거나 가운데 무늬만 써 보세요.</span>`}}
+    $('exNow').innerHTML=t;$('exNow2').innerHTML=t}
+  if(CIR()){const dy=dyMM();$('envOut').innerHTML=Number.isFinite(dy)?`가운데 밝은 원반(에어리 원반) 지름 = 2r₁ = <b>${f2(2*dy,3)} mm</b> (= 2.44λL/D)`:''}
+  else if(SG()){const dy=dyMM();$('envOut').innerHTML=Number.isFinite(dy)?`가운데 밝은 무늬 폭 W = 2Δy = <b>${f2(2*dy,3)} mm</b> (= 2λL/a)`:''}
+  else{const pm=pxmm(),em=S.env&&pm?S.env/pm:0,aw=em?S.inp.lam*1e-6*S.inp.L*10/em:0;$('envOut').innerHTML=em&&aw>0?`무늬 묶음 간격 ${f2(em,2)} mm → 슬릿 하나의 폭 a ≈ λL/(묶음 간격) = <b>${f2(aw,3)} mm</b> (${SYM()}/a ≈ ${f2(GAP()/aw,1)})`:''}
   $('resCmp').innerHTML=Number.isFinite(r.dev)&&Number.isFinite(r.v)?`비교값 ${fmtV(s,r.cmp)}와 <b>${r.dev>0?'+':''}${(r.dev*100).toFixed(1)}%</b> 차이`:'';
-  drawProf();if(S.step===4)drawFit();autosave();if(S.step===5){$('checks').innerHTML=S.img?checks():'<div class="msg">먼저 사진을 넣으세요.</div>';cmpCard();drawUnc();recs()}}
+  drawProf();if(S.step===4)drawFit();modeUI();autosave();if(S.step===5){$('checks').innerHTML=S.img?checks():'<div class="msg">먼저 사진을 넣으세요.</div>';cmpCard();drawUnc();recs()}}
 /* ---------- project file, autosave, evidence ---------- */
 const VER=2,stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`};
 const plain=o=>JSON.parse(JSON.stringify(o,(k,v)=>ArrayBuffer.isView(v)?Array.from(v):v));
 function origURL(){if(!S.origURL&&S.orig)S.origURL=S.orig.c.toDataURL('image/jpeg',0.93);return S.origURL}
 function projState(){const r=S.rect?{H:S.rect.H,X0:S.rect.X0,Y0:S.rect.Y0,X1:S.rect.X1,Y1:S.rect.Y1,s:S.rect.s,card:!!S.rect.card,tick:S.rect.tick}:null;
-  return plain({planeNote:S.planeNote,card:S.card?{H:S.card.H,mirror:S.card.mirror,hole:S.card.hole,over:S.card.over,pts:S.card.pts}:null,plane:S.plane?{H:S.plane.H,box:S.plane.box,rms:S.plane.rms,n:S.plane.n,nx:S.plane.nx,ny:S.plane.ny}:null,
+  return plain({planeNote:S.planeNote,card:S.card?{H:S.card.H,mirror:S.card.mirror,hole:S.card.hole,over:S.card.over,pts:S.card.pts,tee:!!S.card.tee,nX:S.card.nX,nY:S.card.nY}:null,plane:S.plane?{H:S.plane.H,box:S.plane.box,rms:S.plane.rms,n:S.plane.n,nx:S.plane.nx,ny:S.plane.ny}:null,
     quad:S.quad,rect:r,scale:S.scale,line:S.line,pk:S.pk,P:S.P,alt:S.alt,env:S.env,ambig:S.ambig,inp:S.inp,unc:S.unc,cell:+$('cell').value,tick:+$('tickUnit').value,w:S.orig.c.width,h:S.orig.c.height})}
 function projSummary(){const r=solve(),f=fit();return {exp:S.inp.exp,mode:modeName(),dy:dyMM(),pxmm:pxmm(),n:f?f.n:0,solve:S.inp.solve,val:r.v,cmp:r.cmp,ids:[...ids().entries()].map(([p,id])=>[id,p.n,+p.t.toFixed(3)]),warnings:(S.photoMsg||'').replace(/<[^>]+>/g,' ').trim()}}
 function project(){return {app:'dsm',ver:VER,saved:new Date().toISOString(),orig:origURL(),state:projState(),result:plain(projSummary()),recs:S.recs}}
@@ -1404,7 +1716,7 @@ let RESTORING=false;
 async function restoreProject(j,src){if(!j||j.app!=='dsm'||!j.orig||!j.state)throw new Error('이 앱에서 저장한 프로젝트 파일이 아니에요.');RESTORING=true;
   try{const im=await loadImg(j.orig),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
     const id=x.getImageData(0,0,c.width,c.height),st=j.state;S.lv=autoLevel(id.data);dispCache={key:''};S.orig={c,data:id.data};S.origURL=j.orig;S.imgId=Date.now();
-    Object.assign(S.inp,st.inp||{},{exp:'double'});Object.assign(S.unc,st.unc||{});if(st.cell)$('cell').value=st.cell;if(st.tick)$('tickUnit').value=st.tick;$('bar50').value=S.inp.bar50||50;
+    Object.assign(S.inp,st.inp||{});Object.assign(S.unc,st.unc||{});if(st.cell)$('cell').value=st.cell;if(st.tick)$('tickUnit').value=st.tick;$('bar50').value=S.inp.bar50||50;
     S.card=st.card;S.plane=st.plane;S.quad=st.quad;S.quadEdit=false;$('quadBox').hidden=true;S.planeNote=st.planeNote;
     if(st.rect){const {cc,o}=warpCanvas(st.rect);S.rect={...st.rect};setWork(cc,true);if(st.rect.card){const n=o.W*o.H,Lu=new Float32Array(n),dd=o.data;for(let i=0;i<n;i++)Lu[i]=dd[i*4]+dd[i*4+1]+dd[i*4+2];S.M.Lum=Lu}}
     else{S.rect=null;setWork(c)}
@@ -1428,7 +1740,7 @@ function annotated(){const I=dispOf(S.img),k=Math.min(1,2400/Math.max(I.width,I.
   S.pk.forEach(p=>{const use=I2.has(p),a=P(p.t,-hw*1.3),b=P(p.t,hw*1.3);x.strokeStyle=use?'#ffc857':'rgba(255,200,87,.4)';x.lineWidth=use?3:1.5;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
     if(use){const k2=Math.round(Math.abs(p.n*2))%4<2,q=k2?P(p.t,-hw*1.3-fs*0.6):P(p.t,hw*1.3+fs*1.4);x.fillStyle='rgba(5,7,10,.75)';const w=x.measureText(I2.get(p)).width+8;x.fillRect(q.x-w/2,q.y-fs*0.8,w,fs*1.1);x.fillStyle='#ffc857';x.fillText(I2.get(p),q.x,q.y)}});
   if(S.scale&&S.scale.ok&&!RECT_K(S.scale.kind)){const a=S.scale.A,b=S.scale.B;x.strokeStyle='#3fd0e0';x.lineWidth=3;x.beginPath();x.moveTo(a.x*k,a.y*k);x.lineTo(b.x*k,b.y*k);x.stroke()}
-  const r=solve(),lines=[modeName(),`${S.inp.exp==='single'?'극소 간격':'무늬 간격'} Δy = ${f2(dyMM(),4)} mm (${fit()?fit().n:0}개, ${(()=>{const v=[...I2.keys()].sort((a,b)=>a.n-b.n);return v.length?ordLab(v[0].n)+' ~ '+ordLab(v[v.length-1].n)+'차':''})()})`,`축척 ${f2(pxmm(),2)} px/mm · L = ${f2(S.inp.L,1)} cm · ${SYM()} = ${f2(GAP(),3)} mm · λ = ${f2(S.inp.lam,0)} nm`,Number.isFinite(r.v)?`구한 ${NAMES[S.inp.solve]} = ${fmtV(S.inp.solve,r.v)}`:''].filter(Boolean);
+  const r=solve(),lines=[modeName(),`${SG()?'극소 간격':'무늬 간격'} Δy = ${f2(dyMM(),4)} mm (${fit()?fit().n:0}개, ${(()=>{const v=[...I2.keys()].sort((a,b)=>a.n-b.n);return v.length?ordLab(v[0].n)+' ~ '+ordLab(v[v.length-1].n)+'차':''})()})`,`축척 ${f2(pxmm(),2)} px/mm · L = ${f2(S.inp.L,1)} cm · ${SYM()} = ${f2(GAP(),3)} mm · λ = ${f2(S.inp.lam,0)} nm`,Number.isFinite(r.v)?`구한 ${NAMES[S.inp.solve]} = ${fmtV(S.inp.solve,r.v)}`:''].filter(Boolean);
   const lh=fs*1.35;x.fillStyle='rgba(5,7,10,.8)';x.fillRect(0,0,c.width,lh*lines.length+fs*0.6);x.fillStyle='#fff';x.textAlign='left';lines.forEach((t,i)=>x.fillText(t,fs*0.5,lh*(i+1)));return c}
 async function svgPng(draw,W,H){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');draw(sv,W,H);const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="sans-serif"><rect width="${W}" height="${H}" fill="#0d1217"/>${sv.innerHTML}</svg>`;
   const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)),c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(im,0,0,W,H);return blobOf(c)}
